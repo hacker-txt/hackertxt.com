@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "hacker.txt Schema",
+  "description": "JSON Schema for validating hacker.txt files",
+  "type": "object",
+  "required": ["allowPentesting"],
+  "properties": {
+    "allowPentesting": {
+      "type": "string",
+      "enum": ["yes", "no"],
+      "description": "Controls whether security testing is permitted"
+    },
+    "testingScope": {
+      "type": "string",
+      "description": "Comma-separated list of domains in scope"
+    },
+    "testingWindow": {
+      "type": "string",
+      "description": "Time window when testing is allowed (UTC)",
+      "default": "anytime"
+    },
+    "testingTypes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^-?[A-Za-z0-9 ]+$"
+      },
+      "description": "List of allowed and disallowed testing types"
+    },
+    "securityContact": {
+      "type": "string",
+      "format": "email",
+      "description": "Email address for security reports"
+    },
+    "bugBounty": {
+      "type": "string",
+      "format": "uri",
+      "description": "URL to bug bounty program"
+    },
+    "responsibleDisclosure": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Days before public disclosure"
+    },
+    "legalNotice": {
+      "type": "string",
+      "description": "Legal disclaimer for security testing"
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["domains"],
+        "properties": {
+          "domains": {
+            "type": "string",
+            "description": "Comma-separated list of domains"
+          },
+          "allowPentesting": {
+            "type": "string",
+            "enum": ["yes", "no"]
+          },
+          "testingWindow": {
+            "type": "string"
+          },
+          "testingTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^-?[A-Za-z0-9 ]+$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

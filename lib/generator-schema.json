@@ -1,0 +1,160 @@
+{
+  "version": "1.0",
+  "sections": [
+    {
+      "title": "Basic Configuration",
+      "fields": [
+        {
+          "name": "allowPentesting",
+          "label": "Allow Pentesting",
+          "type": "select",
+          "options": ["yes", "no"],
+          "default": "yes",
+          "description": "Specify whether security testing is permitted"
+        },
+        {
+          "name": "testingScope",
+          "label": "Testing Scope",
+          "type": "text",
+          "placeholder": "example.com, *.example.com",
+          "description": "Comma-separated list of domains in scope"
+        },
+        {
+          "name": "testingWindow",
+          "label": "Testing Window",
+          "type": "text",
+          "placeholder": "anytime or 00:00-06:00 UTC",
+          "default": "anytime",
+          "description": "Specify when testing is allowed"
+        }
+      ]
+    },
+    {
+      "title": "Testing Types",
+      "fields": [
+        {
+          "name": "testingTypesConfig",
+          "label": "Testing Types Configuration",
+          "type": "testingTypesMatrix",
+          "description": "Configure which testing types are allowed or disallowed",
+          "default": {},
+          "categories": [
+            {
+              "name": "Injection",
+              "types": [
+                "SQLi",
+                "NoSQLi",
+                "XSS",
+                "XXE",
+                "SSTI",
+                "Command Injection",
+                "LDAP Injection",
+                "Format String"
+              ]
+            },
+            {
+              "name": "Authentication & Authorization",
+              "types": [
+                "Auth Bypass",
+                "2FA Bypass",
+                "JWT Testing",
+                "OAuth Testing",
+                "SAML Testing",
+                "Session Testing",
+                "IDOR"
+              ]
+            },
+            {
+              "name": "Request Manipulation",
+              "types": [
+                "CSRF",
+                "SSRF",
+                "HTTP Request Smuggling",
+                "HTTP Response Splitting",
+                "HTTP Parameter Pollution"
+              ]
+            },
+            {
+              "name": "Infrastructure",
+              "types": [
+                "RCE",
+                "Path Traversal",
+                "File Inclusion",
+                "Information Disclosure",
+                "Open Redirect",
+                "Race Condition"
+              ]
+            },
+            {
+              "name": "Explicitly Forbidden",
+              "types": [
+                "DDoS",
+                "Bruteforce",
+                "Social Engineering",
+                "Physical Security",
+                "Phishing",
+                "Data Exfiltration"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Contact Information",
+      "fields": [
+        {
+          "name": "securityContact",
+          "label": "Security Contact",
+          "type": "email",
+          "placeholder": "security@example.com",
+          "description": "Email address for vulnerability reports"
+        },
+        {
+          "name": "bugBounty",
+          "label": "Bug Bounty URL",
+          "type": "url",
+          "placeholder": "https://bugbounty.example.com",
+          "description": "Link to bug bounty program (if any)"
+        }
+      ]
+    },
+    {
+      "title": "Disclosure Policy",
+      "fields": [
+        {
+          "name": "responsibleDisclosure",
+          "label": "Disclosure Timeline (days)",
+          "type": "number",
+          "default": 7,
+          "description": "Days before public disclosure is allowed"
+        },
+        {
+          "name": "legalNotice",
+          "label": "Legal Notice",
+          "type": "textarea",
+          "default": "Unauthorized hacking is illegal. Follow testing rules.",
+          "description": "Legal disclaimer for security testing"
+        }
+      ]
+    },
+    {
+      "title": "Domain-Specific Rules",
+      "fields": [
+        {
+          "name": "domainRules",
+          "label": "Domain-Specific Rules",
+          "type": "domainRules",
+          "description": "Define different rules for specific domains",
+          "default": [],
+          "ruleTemplate": {
+            "domains": "",
+            "allowPentesting": "yes",
+            "testingWindow": "anytime",
+            "testingTypesConfig": {}
+          }
+        }
+      ]
+    }
+  ]
+}
