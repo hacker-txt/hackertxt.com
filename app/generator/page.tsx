@@ -53,15 +53,26 @@ export default function Generator() {
 
   const addDomainRule = () => {
     setTimestamp(new Date().toISOString());
-    const template = generatorSchema.sections
-      .find(s => s.title === "Domain-Specific Rules")
-      ?.fields[0].ruleTemplate;
-    
+
+    // Safe check to avoid undefined field access
+    const domainRulesSection = generatorSchema.sections.find(
+      (s) => s.title === "Domain-Specific Rules"
+    );
+
+    const template =
+      domainRulesSection &&
+      domainRulesSection.fields.length > 0 &&
+      "ruleTemplate" in domainRulesSection.fields[0]
+        ? (domainRulesSection.fields[0] as Field).ruleTemplate
+        : null;
+
     if (template) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        domainRules: [...(prev.domainRules || []), { ...template }]
+        domainRules: [...(prev.domainRules || []), { ...template }],
       }));
+    } else {
+      console.error("ruleTemplate is missing or fields[0] is undefined");
     }
   };
 
