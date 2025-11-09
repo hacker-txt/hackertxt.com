@@ -85,6 +85,10 @@ Responsible-Disclosure: 90 days
 | `npm run build` | Build for production |
 | `npm run start` | Start production server |
 | `npm run lint` | Run ESLint |
+| `npm run test` | Run tests |
+| `npm run test:watch` | Run tests in watch mode |
+| `npm run test:coverage` | Run tests with coverage report |
+| `npm run test:ci` | Run tests for CI (no watch mode) |
 | `npm run pages:build` | Build for Cloudflare Pages |
 | `npm run preview` | Preview Cloudflare Pages build |
 | `npm run deploy` | Deploy to Cloudflare Pages |
@@ -155,7 +159,7 @@ We welcome contributions to improve the hacker.txt specification and tooling:
 1. **Fork the repository**
 2. **Create a feature branch** (`git checkout -b feature/amazing-feature`)
 3. **Make your changes** following the existing code style
-4. **Test your changes** (`npm run lint` and `npm run build`)
+4. **Test your changes** (`npm run lint`, `npm run test`, and `npm run build`)
 5. **Commit your changes** (`git commit -m 'Add amazing feature'`)
 6. **Push to the branch** (`git push origin feature/amazing-feature`)
 7. **Open a Pull Request**
@@ -167,6 +171,18 @@ We welcome contributions to improve the hacker.txt specification and tooling:
 - Ensure accessibility with Radix UI components
 - Test changes across different screen sizes
 - Update documentation for specification changes
+- Write tests for new functionality
+- Ensure all tests pass before submitting PRs
+
+### Testing
+
+This project uses Jest with Testing Library for unit and integration tests:
+
+- **Run all tests**: `npm run test`
+- **Run tests with coverage**: `npm run test:coverage`
+- **Run tests in watch mode**: `npm run test:watch`
+
+Tests are automatically run in CI/CD pipeline on pull requests.
 
 ## 📄 License
 
