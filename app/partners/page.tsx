@@ -51,7 +51,7 @@ export default function PartnersPage() {
             </p>
             <ul>
               <li>Email: <a href="mailto:partners@ulties.com">partners@ulties.com</a></li>
-              <li>Include your organization's name and website</li>
+              <li>Include your organization&apos;s name and website</li>
               <li>Describe how you plan to integrate hacker.txt</li>
               <li>Share your vision for improving web security</li>
               <li>Detail your current or planned security community contributions</li>

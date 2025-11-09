@@ -31,7 +31,7 @@ export function DocSidebar({ links }: DocSidebarProps) {
     if (currentCategory && !expandedCategories.includes(currentCategory)) {
       setExpandedCategories(prev => [...prev, currentCategory]);
     }
-  }, [currentCategory]);
+  }, [currentCategory, expandedCategories]);
 
   const toggleCategory = (category: string) => {
     setExpandedCategories(prev =>
