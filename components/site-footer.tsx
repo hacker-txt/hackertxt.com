@@ -16,7 +16,7 @@ export function SiteFooter() {
             </div>
             <p className="text-emerald-300/70 text-sm leading-relaxed">
               The hacker.txt specification provides a standardized way to communicate security testing boundaries
-              to ethical hackers and automated tools. Define what's allowed and what's not in a clear, machine-readable format.
+              to ethical hackers and automated tools. Define what&apos;s allowed and what&apos;s not in a clear, machine-readable format.
             </p>
             <div className="flex items-center gap-4 pt-2">
               <Link

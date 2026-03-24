@@ -18,7 +18,7 @@ export default function Home() {
             </div>
             <p className="text-base sm:text-lg md:text-xl text-emerald-300/80 max-w-2xl mx-auto leading-relaxed px-4">
               Define security testing boundaries for ethical hackers and automated tools.
-              A standardized way to communicate what's allowed and what's not.
+              A standardized way to communicate what&apos;s allowed and what&apos;s not.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4 px-4">
               <Link 
@@ -67,7 +67,7 @@ export default function Home() {
             </div>
             <h3 className="text-lg md:text-xl font-bold text-gradient mb-3 md:mb-4">Easy Integration</h3>
             <p className="text-sm md:text-base text-emerald-300/70 leading-relaxed">
-              Place the file in your website's root directory for immediate effect on security testing.
+              Place the file in your website&apos;s root directory for immediate effect on security testing.
             </p>
           </div>
           <div className="feature-card group">

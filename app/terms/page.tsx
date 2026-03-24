@@ -40,7 +40,7 @@ export default function TermsPage() {
 
         <h2>Disclaimer</h2>
         <p>
-          Our services are provided "as is" without warranties. We're not responsible for how you use hacker.txt files or security testing boundaries.
+          Our services are provided &quot;as is&quot; without warranties. We&apos;re not responsible for how you use hacker.txt files or security testing boundaries.
         </p>
 
         <h2>Contact Us</h2>
