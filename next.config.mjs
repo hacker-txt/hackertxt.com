@@ -1,16 +1,18 @@
-import { setupDevPlatform } from '@cloudflare/next-on-pages/next-dev';
-
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+// Cloudflare Pages dev platform — conditionally loaded to avoid import errors on Vercel
+let nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
   images: { unoptimized: true },
 };
 
-if (process.env.NODE_ENV === 'development') {
-  await setupDevPlatform();
+try {
+  const { setupDevPlatform } = await import('@cloudflare/next-on-pages/next-dev');
+  if (process.env.NODE_ENV === 'development') {
+    await setupDevPlatform();
+  }
+} catch {
+  // Not running in CF Pages dev mode — ignore
 }
 
 export default nextConfig;
-
