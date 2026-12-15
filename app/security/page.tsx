@@ -1,7 +1,7 @@
 export default function SecurityPage() {
   return (
     <div className="container mx-auto px-4 py-12">
-      <div className="max-w-3xl mx-auto prose prose-invert prose-emerald">
+      <div className="max-w-3xl mx-auto prose prose-invert prose-blue">
         <h1>Security Policy</h1>
         
         <p className="lead">

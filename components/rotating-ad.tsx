@@ -39,6 +39,7 @@ export function RotatingAd() {
   }, []);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const interval = setInterval(() => {
       setCurrentAdIndex((current) => (current + 1) % ads.length);
     }, 5000);
@@ -49,7 +50,7 @@ export function RotatingAd() {
   return (
     <div className="glass-card rounded-xl p-6 transition-all duration-300 hover-glow relative">
       {/* Advertisement Label */}
-      <div className="absolute -top-3 left-4 px-2 py-1 bg-emerald-900/90 rounded text-xs font-medium text-emerald-300/90 backdrop-blur-sm border border-emerald-800">
+      <div className="absolute -top-3 left-4 px-2 py-1 bg-blue-900/90 rounded text-xs font-medium text-slate-100/90 backdrop-blur-sm border border-blue-800">
         Advertisement
       </div>
 
@@ -66,7 +67,7 @@ export function RotatingAd() {
               className="absolute top-0 left-0 w-full transition-transform duration-500 ease-in-out"
               style={{
                 transform: `translateX(${(index - currentAdIndex) * 100}%)`,
-                visibility: Math.abs(index - currentAdIndex) <= 1 ? 'visible' : 'hidden'
+                visibility: index === currentAdIndex ? 'visible' : 'hidden'
               }}
             >
               <div className="flex items-start justify-between gap-4 pr-6">
@@ -75,12 +76,12 @@ export function RotatingAd() {
                     href={ad.url}
                     target={ad.url.startsWith('http') ? "_blank" : undefined}
                     rel={ad.url.startsWith('http') ? "noopener noreferrer" : undefined}
-                    className="inline-flex items-center gap-2 text-emerald-400 hover:text-emerald-300 font-bold mb-2"
+                    className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-100 font-bold mb-2"
                   >
                     {ad.company}
                     <ExternalLink className="w-4 h-4" />
                   </Link>
-                  <p className="text-emerald-300/80 text-sm leading-relaxed">{ad.description}</p>
+                  <p className="text-slate-100/80 text-sm leading-relaxed">{ad.description}</p>
                 </div>
               </div>
             </div>
@@ -91,8 +92,8 @@ export function RotatingAd() {
               <button
                 key={i}
                 onClick={() => setCurrentAdIndex(i)}
-                className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${
-                  i === currentAdIndex ? 'bg-emerald-500' : 'bg-emerald-900 hover:bg-emerald-800'
+                className={`w-3 h-3 rounded-full transition-colors duration-300 ${
+                  i === currentAdIndex ? 'bg-blue-500' : 'bg-blue-900 hover:bg-blue-800'
                 }`}
                 aria-label={`Go to ad ${i + 1}`}
               />

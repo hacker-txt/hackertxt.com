@@ -41,14 +41,14 @@ export async function generateStaticParams() {
 const MarkdownComponents = {
   code: ({ children, ...props }: React.HTMLProps<HTMLElement>) => {
     return (
-      <code {...props} className="bg-emerald-950/50 rounded px-1.5 py-0.5 text-sm">
+      <code {...props} className="bg-blue-950/50 rounded px-1.5 py-0.5 text-sm">
         {children}
       </code>
     );
   },
   pre: ({ children, ...props }: React.HTMLProps<HTMLPreElement>) => {
     return (
-      <pre {...props} className="bg-emerald-950/50 rounded-lg p-4 overflow-x-auto">
+      <pre {...props} className="bg-blue-950/50 rounded-lg p-4 overflow-x-auto">
         {children}
       </pre>
     );
@@ -60,7 +60,7 @@ export default async function DocPage({ params }: DocPageProps) {
     const { meta, content } = await getDocumentationPage(params.slug);
     
     return (
-      <article className="prose prose-invert prose-emerald max-w-none">
+      <article className="prose prose-invert prose-blue max-w-none">
         <Markdown options={{ 
           overrides: MarkdownComponents,
           wrapper: 'div'

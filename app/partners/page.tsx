@@ -4,10 +4,10 @@ export default function PartnersPage() {
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="max-w-3xl mx-auto">
-        <h1 className="text-4xl font-bold text-emerald-500 mb-6">Become a Partner</h1>
+        <h1 className="text-4xl font-bold text-white mb-6">Become a Partner</h1>
         
-        <div className="prose prose-invert prose-emerald">
-          <p className="lead text-xl text-emerald-300/90">
+        <div className="prose prose-invert prose-blue">
+          <p className="lead text-xl text-slate-100/90">
             Join us in making the web more secure by becoming a hacker.txt partner. We work with security companies, 
             development teams, and organizations that share our vision for standardized security testing.
           </p>
@@ -44,8 +44,8 @@ export default function PartnersPage() {
             <li>Willingness to promote standardized security testing</li>
           </ul>
 
-          <div className="mt-12 p-6 border border-emerald-900 rounded-lg bg-black/50">
-            <h2 className="text-2xl font-bold text-emerald-400 mt-0">Get Started</h2>
+          <div className="mt-12 p-6 border border-blue-400/40 rounded-lg bg-slate-950/60">
+            <h2 className="text-2xl font-bold text-blue-100 mt-0">Get Started</h2>
             <p>
               Interested in becoming a partner? Contact us to discuss partnership opportunities:
             </p>
@@ -61,29 +61,29 @@ export default function PartnersPage() {
           <div className="mt-12">
             <h2>Current Partners</h2>
             <div className="grid gap-6">
-              <div className="p-6 border border-emerald-900 rounded-lg bg-black/50">
-                <h3 className="text-xl font-bold text-emerald-400 mt-0">Ulties Software Team</h3>
-                <p className="text-emerald-300/80">
+              <div className="p-6 border border-blue-400/40 rounded-lg bg-slate-950/60">
+                <h3 className="text-xl font-bold text-blue-100 mt-0">Ulties Software Team</h3>
+                <p className="text-slate-100/80">
                   Development house specializing in secure software solutions.
                 </p>
                 <a 
                   href="https://ulties.com" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-emerald-500 hover:text-emerald-400 mt-2"
+                  className="inline-flex items-center gap-1 text-white hover:text-blue-100 mt-2"
                 >
                   Visit Website <ExternalLink className="w-4 h-4" />
                 </a>
               </div>
 
-              <div className="p-6 border border-emerald-900 rounded-lg bg-black/50">
-                <h3 className="text-xl font-bold text-emerald-400 mt-0">Your Company Here</h3>
-                <p className="text-emerald-300/80">
+              <div className="p-6 border border-blue-400/40 rounded-lg bg-slate-950/60">
+                <h3 className="text-xl font-bold text-blue-100 mt-0">Your Company Here</h3>
+                <p className="text-slate-100/80">
                   Join our partnership program and showcase your commitment to web security.
                 </p>
                 <a 
                   href="#"
-                  className="inline-flex items-center gap-1 text-emerald-500 hover:text-emerald-400 mt-2"
+                  className="inline-flex items-center gap-1 text-white hover:text-blue-100 mt-2"
                 >
                   Learn More
                 </a>

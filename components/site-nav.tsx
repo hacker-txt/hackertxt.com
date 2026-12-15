@@ -1,87 +1,63 @@
-"use client"
+'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { cn } from '@/lib/utils';
-import { FileText, FileCode, Home, Menu, X, Globe } from 'lucide-react';
+import { Github, Menu, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 export function SiteNav() {
-  const pathname = usePathname();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  const links = [
-    { href: '/', label: 'Home', icon: Home },
-    { href: '/docs', label: 'Documentation', icon: FileText },
-    { href: '/generator', label: 'Generator', icon: FileCode },
-    { href: '/websites', label: 'Websites', icon: Globe },
-  ];
-
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => setOpen(false), [path]);
   return (
-    <nav className="sticky top-0 z-50 glass-card backdrop-blur-md">
-      <div className="container mx-auto px-4">
-        <div className="flex h-16 items-center justify-between">
-          <div className="flex items-center gap-8">
-            <Link 
-              href="/" 
-              className="inline-flex items-center text-xl font-bold text-emerald-500 hover:text-emerald-400 transition-colors"
+    <header
+      className={path === '/' ? 'mast home' : 'mast'}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          setOpen(false);
+          toggle.current?.focus();
+        }
+      }}
+    >
+      <div className="wrap">
+        <Link className="brand" href="/" onClick={() => setOpen(false)}>
+          hacker.txt
+        </Link>
+        <button
+          ref={toggle}
+          className="menu-toggle"
+          aria-expanded={open}
+          aria-label="Menu"
+          aria-controls="primary"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
+        <nav
+          id="primary"
+          aria-label="Main"
+          data-open={open}
+          onClick={() => setOpen(false)}
+        >
+          {Object.entries({
+            '/docs': 'Documentation',
+            '/generator': 'Generator',
+            '/websites': 'Websites',
+          }).map(([url, label]) => (
+            <Link
+              key={url}
+              href={url}
+              aria-current={path.startsWith(url) ? 'page' : undefined}
             >
-              <FileText className="w-6 h-6 mr-2 translate-y-[0.5px]" />
-              <span>hacker.txt</span>
+              {label}
             </Link>
-            
-            <div className="hidden md:flex md:items-center md:gap-6">
-              {links.map(({ href, label, icon: Icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className={cn(
-                    "inline-flex items-center gap-2 text-sm font-medium transition-all px-3 py-2 rounded-lg",
-                    pathname === href
-                      ? "text-emerald-500 bg-emerald-500/10"
-                      : "text-emerald-500/60 hover:text-emerald-500 hover:bg-emerald-500/5"
-                  )}
-                >
-                  <Icon className="w-4 h-4 translate-y-[0.5px]" />
-                  <span>{label}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          <button
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="md:hidden p-2 text-emerald-500 hover:bg-emerald-500/10 rounded-lg transition-colors"
-            aria-label="Toggle menu"
-          >
-            {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
-        </div>
+          ))}
+          <a href="https://github.com/hacker-txt/hackertxt.com">
+            <Github size={20} /> GitHub
+          </a>
+        </nav>
       </div>
-
-      {/* Mobile menu */}
-      {isMenuOpen && (
-        <div className="md:hidden glass-card">
-          <div className="container mx-auto px-4 py-4 space-y-2">
-            {links.map(({ href, label, icon: Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => setIsMenuOpen(false)}
-                className={cn(
-                  "flex mb:inline-flex items-center gap-3 p-3 text-sm font-medium transition-all rounded-lg",
-                  pathname === href
-                    ? "bg-emerald-500/10 text-emerald-500"
-                    : "text-emerald-500/60 hover:bg-emerald-500/5 hover:text-emerald-500"
-                )}
-              >
-                <Icon className="h-5 w-5 translate-y-[0.5px]" />
-                <span>{label}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-    </nav>
+    </header>
   );
 }
