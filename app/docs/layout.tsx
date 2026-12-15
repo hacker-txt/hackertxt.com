@@ -1,3 +1,4 @@
+import { ReadingProgress } from '@/components/reading-progress';
 import { DocSidebar } from '@/components/doc-sidebar';
 import { getDocumentationLinks } from '@/lib/docs';
 
@@ -10,6 +11,7 @@ export default async function DocsLayout({
 
   return (
     <div className="container mx-auto px-4">
+      <ReadingProgress />
       {/* Mobile Layout - Stack vertically */}
       <div className="md:hidden flex flex-col gap-8 pt-8">
         <DocSidebar links={links} />

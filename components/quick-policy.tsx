@@ -1,5 +1,6 @@
 'use client';
 
+import { useConfirmation, PolicyPreview } from './motion-feedback';
 import { useState } from 'react';
 import { ArrowRight, Copy, File } from 'lucide-react';
 import { toast } from 'sonner';
@@ -10,6 +11,7 @@ import { z } from 'zod';
 const sample = 'Allow-Pentesting: no\nSecurity-Contact: hello@example.com';
 
 export function ExampleFile() {
+  const copied = useConfirmation();
   return (
     <div className="file panel">
       <div>
@@ -19,13 +21,14 @@ export function ExampleFile() {
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(sample);
+              copied.confirm();
               toast.success('Example copied');
             } catch {
               toast.error('Select the example text to copy it manually.');
             }
           }}
         >
-          <Copy size={21} />
+          {copied.icon || <Copy size={21} />}
         </button>
       </div>
       <pre>{sample}</pre>
@@ -34,6 +37,7 @@ export function ExampleFile() {
 }
 
 export function QuickPolicy() {
+  const downloaded = useConfirmation();
   const [email, setEmail] = useState('');
   const [permission, setPermission] = useState('no');
   const [scope, setScope] = useState('');
@@ -55,6 +59,8 @@ export function QuickPolicy() {
           'data:text/plain;charset=utf-8,' + encodeURIComponent(file + '\n');
         a.download = 'hacker.txt';
         a.click();
+        downloaded.confirm();
+        toast.success('Download started');
       }}
     >
       <div className="panel builder">
@@ -105,11 +111,14 @@ export function QuickPolicy() {
           </label>
         </div>
         <div>
-          Live preview<pre>{file}</pre>
+          Live preview
+          <pre>
+            <PolicyPreview value={file} />
+          </pre>
         </div>
       </div>
       <button className="action">
-        Download hacker.txt <ArrowRight />
+        Download hacker.txt {downloaded.icon || <ArrowRight />}
       </button>
       <Link className="advanced" href="/generator">
         Start a new file in the advanced generator ↗

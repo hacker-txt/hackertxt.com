@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from 'react';
+import { useConfirmation, PolicyPreview } from '@/components/motion-feedback';
 import { toast } from 'sonner';
 import { Copy, Download, Plus, Trash2, Upload } from 'lucide-react';
 import generatorSchema from '@/lib/generator-schema.json';
@@ -35,6 +36,8 @@ interface DomainRule {
 }
 
 export default function Generator() {
+  const copied = useConfirmation();
+  const downloaded = useConfirmation();
   const [timestamp, setTimestamp] = useState('');
   useEffect(() => setTimestamp(new Date().toISOString()), []);
   const [formData, setFormData] = useState(() => {
@@ -190,6 +193,7 @@ export default function Generator() {
   const copyToClipboard = async () => {
     try {
       await navigator.clipboard.writeText(generateHackerTxt());
+      copied.confirm();
       toast.success('File copied');
     } catch {
       toast.error('Copy the preview manually.');
@@ -203,6 +207,8 @@ export default function Generator() {
     a.href = url;
     a.download = 'hacker.txt';
     a.click();
+    downloaded.confirm();
+    toast.success('Download started');
     window.URL.revokeObjectURL(url);
   };
 
@@ -270,7 +276,7 @@ export default function Generator() {
         return (
           <div className="space-y-4">
             {formData.domainRules?.map((rule: DomainRule, index: number) => (
-              <div key={index} className="border border-blue-400/40 rounded-lg p-4 space-y-4">
+              <div key={index} className="reveal-field border border-blue-400/40 rounded-lg p-4 space-y-4">
                 <div className="flex justify-between items-start">
                   <h4 className="text-lg font-semibold text-blue-100">Domain Rule {index + 1}</h4>
                   <button
@@ -395,7 +401,7 @@ export default function Generator() {
             if (!fields.length) return null;
 
             return (
-              <div key={section.title} className="space-y-6 panel p-6">
+              <div key={section.title} className="space-y-6 panel p-6 reveal-field">
                 <h2 className="text-2xl font-bold text-blue-100">{section.title}</h2>
                 {fields.map(field => (
                   <div key={field.name}>
@@ -424,19 +430,19 @@ export default function Generator() {
                 className="p-2 rounded-lg border border-blue-400/40 hover:bg-blue-900/20"
                 title="Copy to clipboard"
               >
-                <Copy className="w-5 h-5" />
+                {copied.icon || <Copy className="w-5 h-5" />}
               </button>
               <button
                 onClick={downloadFile}
                 className="p-2 rounded-lg border border-blue-400/40 hover:bg-blue-900/20"
                 title="Download file"
               >
-                <Download className="w-5 h-5" />
+                {downloaded.icon || <Download className="w-5 h-5" />}
               </button>
             </div>
           </div>
           <pre className="text-sm text-slate-100/90 overflow-x-auto whitespace-pre-wrap">
-            <code>{generateHackerTxt()}</code>
+            <code><PolicyPreview value={generateHackerTxt()}/></code>
           </pre>
         </div>
       </div>

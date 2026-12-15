@@ -10,6 +10,44 @@ export function SiteNav() {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    const fine = matchMedia(
+      '(pointer: fine) and (prefers-reduced-motion: no-preference)',
+    );
+    let current: HTMLElement | null = null;
+    function reset() {
+      current?.style.removeProperty('--pull-x');
+      current?.style.removeProperty('--pull-y');
+      current = null;
+    }
+    function follow(event: PointerEvent) {
+      const target =
+        event.target instanceof Element
+          ? event.target.closest<HTMLElement>('.action')
+          : null;
+      if (target !== current) reset();
+      if (!fine.matches || !target) return;
+      current = target;
+      const box = target.getBoundingClientRect();
+      target.style.setProperty(
+        '--pull-x',
+        (event.clientX - box.left - box.width / 2) * 0.045 + 'px',
+      );
+      target.style.setProperty(
+        '--pull-y',
+        (event.clientY - box.top - box.height / 2) * 0.12 + 'px',
+      );
+    }
+    document.addEventListener('pointermove', follow);
+    document.addEventListener('pointerleave', reset);
+    fine.addEventListener('change', reset);
+    return () => {
+      reset();
+      document.removeEventListener('pointermove', follow);
+      document.removeEventListener('pointerleave', reset);
+      fine.removeEventListener('change', reset);
+    };
+  }, [path]);
   return (
     <header
       className={path === '/' ? 'mast home' : 'mast'}
