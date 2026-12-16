@@ -69,7 +69,10 @@ export function OrbitScene({ children }: { children: React.ReactNode }) {
   const pauseScene = useRef<(pause: boolean) => void>();
   useEffect(() => {
     const canvas = ref.current!;
-    const stage = canvas.parentElement!;
+    const viewport = canvas.parentElement!;
+    const stage = viewport.parentElement!;
+    const sky = viewport.querySelector('canvas')!;
+    const telescope = stage.querySelector<HTMLElement>('.telescope i');
     let stopped = false;
     const hero = stage.querySelector<HTMLElement>('.hero')!;
     const copy = hero.querySelector<HTMLElement>('.wrap')!;
@@ -101,22 +104,61 @@ export function OrbitScene({ children }: { children: React.ReactNode }) {
     ]);
     const q: Point = [0, 0, 0];
 
+    let r = 0,
+      start = 0,
+      previous = -1,
+      resumeAt = 0,
+      opacity = 1;
     function resize() {
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
+      width = viewport.clientWidth;
+      height = viewport.clientHeight;
+      if (!width || !height) return;
+      start = stage.getBoundingClientRect().top + window.scrollY;
       heroHeight = hero.offsetHeight;
       horizon = Math.max(
         heroHeight * 0.605,
         copy.offsetTop + copy.offsetHeight + 24,
       );
-      const ratio = Math.min(devicePixelRatio, low ? 1.25 : 1.75, 2200 / width);
-      if (!width || !height) return;
-      if (canvas.width !== Math.round(width * ratio))
-        canvas.width = Math.round(width * ratio);
-      if (canvas.height !== Math.round(height * ratio))
-        canvas.height = Math.round(height * ratio);
-      ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
-      if (ready && visible && !document.hidden && !motion.matches) paint();
+      r = Math.max(width * 0.57, height * (width >= 760 ? 0.42 : 0.66));
+      const side = r * 2.24;
+      const pixels = Math.min(
+        low ? 1100 : 2048,
+        Math.round(side * devicePixelRatio),
+      );
+      canvas.style.width = canvas.style.height = side + 'px';
+      canvas.width = canvas.height = pixels;
+      ctx!.setTransform(pixels / side, 0, 0, pixels / side, 0, 0);
+      sky.width = width;
+      sky.height = height;
+      const background = sky.getContext('2d');
+      if (background) {
+        background.fillStyle = '#cae7ff';
+        for (const [x, y, s] of stars) {
+          background.globalAlpha = 0.25 + 0.7 * s;
+          background.beginPath();
+          background.arc(x * width, y * height, 0.45 + s, 0, Math.PI * 2);
+          background.fill();
+        }
+      }
+      if (ready && visible && !document.hidden && !motion.matches) {
+        position(Math.max(0, window.scrollY - start));
+        paint();
+      }
+    }
+    // Move the existing texture at display cadence, independent of dot projection.
+    function position(scrolled: number) {
+      previous = scrolled;
+      const progress = smooth(scrolled / heroHeight);
+      opacity =
+        (1 - 0.48 * progress) *
+        (1 - smooth((scrolled / heroHeight - 0.86) * 2.5));
+      const scale = 1 - 0.18 * progress;
+      const x = width * (0.5 + 0.43 * progress) + px * 22;
+      const y =
+        (horizon + r) * (1 - progress) + height * 0.57 * progress + py * 10;
+      canvas.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${scale})`;
+      canvas.style.opacity = String(opacity);
+      sky.style.transform = `translate3d(${px * 20}px,${py * 12 - scrolled * 0.07}px,0)`;
     }
     function pointer(e: PointerEvent) {
       if (e.pointerType !== 'mouse' || !visible) return;
@@ -125,46 +167,29 @@ export function OrbitScene({ children }: { children: React.ReactNode }) {
     }
     function render(now: number) {
       frame = requestAnimationFrame(render);
-      if (now - last < (low ? 40 : 25)) return;
+      const scrolled = Math.max(0, window.scrollY - start);
+      if (scrolled !== previous) {
+        position(scrolled);
+        resumeAt = now + 120;
+        last = now;
+        return;
+      }
+      if (!opacity || now < resumeAt || now - last < (low ? 50 : 40)) return;
       time += Math.min(0.075, (now - last) / 1000);
       last = now;
       px += (aimX - px) * 0.065;
       py += (aimY - py) * 0.065;
+      position(scrolled);
       paint();
     }
     function paint() {
-      const scrolled = Math.max(0, -stage.getBoundingClientRect().top);
-      const progress = smooth(scrolled / heroHeight);
-      const fade = smooth((scrolled / heroHeight - 0.86) * 2.5);
       const c = ctx!;
-      c.clearRect(0, 0, width, height);
-      for (const [x, y, s] of stars) {
-        c.globalAlpha = 0.5 + 0.45 * Math.sin(time * (1 + s) + x * 90);
-        c.fillStyle = '#cae7ff';
-        c.beginPath();
-        c.arc(
-          x * width + px * 42 * s,
-          y * height + py * 24 * s - scrolled * 0.07,
-          0.45 + s,
-          0,
-          Math.PI * 2,
-        );
-        c.fill();
-      }
-      c.globalAlpha = (1 - 0.48 * progress) * (1 - fade);
-      // Tighter curvature leaves room for the telescope on portrait tablets.
-      const minRadius = height * (width >= 760 ? 0.42 : 0.66);
-      const r = Math.max(width * 0.57, minRadius) * (1 - 0.18 * progress);
-      const cx = width * (0.5 + 0.43 * progress) + px * 22;
-      const cy =
-        horizon +
-        r -
-        scrolled * (1 - progress) -
-        progress * (horizon + r - height * 0.57) +
-        py * 10;
+      const cx = r * 1.12,
+        cy = cx;
+      c.clearRect(0, 0, cx * 2, cy * 2);
       const project = camera(
-        0.14 - time * 0.024 - progress * 0.62 + px * 0.065,
-        -0.14 + py * 0.04 + progress * 0.27,
+        0.14 - time * 0.024 + px * 0.065,
+        -0.14 + py * 0.04,
       );
       const light = c.createRadialGradient(cx, cy, 0, cx, cy, r * 1.12);
       for (const [stop, color] of [
@@ -180,7 +205,7 @@ export function OrbitScene({ children }: { children: React.ReactNode }) {
       ] as const)
         light.addColorStop(stop, color);
       c.fillStyle = light;
-      c.fillRect(0, 0, width, height);
+      c.fillRect(0, 0, cx * 2, cy * 2);
       const size = Math.max(1.25, Math.min(2.6, r * 0.0028));
       dots.forEach((group, i) => {
         c.fillStyle = ['#3475ca', '#67baff', '#9cdbff', '#efffff'][i];
@@ -189,9 +214,9 @@ export function OrbitScene({ children }: { children: React.ReactNode }) {
           project(point, q);
           if (q[2] < 0) continue;
           const y = cy - q[1] * r;
-          if (y < 0 || y > height) continue;
+
           const x = cx + q[0] * r;
-          if (x < 0 || x > width) continue;
+
           if (i === 3) {
             c.fillStyle = '#409dff55';
             c.fillRect(x - d, y - d, 3 * d, 3 * d);
@@ -243,11 +268,10 @@ export function OrbitScene({ children }: { children: React.ReactNode }) {
         if (q[2] > 0) beacon(3, (time * 0.6 + i * 0.28) % 1);
       });
       c.globalAlpha = 1;
-      hero.style.setProperty(
+      telescope?.style.setProperty(
         '--track',
         px * 7 - py * 10 + Math.sin(time * 0.4) * 2 + 'deg',
       );
-      hero.style.setProperty('--sky-offset', px * 12 + 'px');
     }
     function sync() {
       cancelAnimationFrame(frame);
@@ -283,7 +307,7 @@ export function OrbitScene({ children }: { children: React.ReactNode }) {
     });
     observer.observe(stage);
     const sizes = new ResizeObserver(resize);
-    sizes.observe(canvas);
+    sizes.observe(viewport);
     sizes.observe(hero);
     sizes.observe(copy);
     motion.addEventListener('change', sync);
@@ -303,7 +327,10 @@ export function OrbitScene({ children }: { children: React.ReactNode }) {
   }, []);
   return (
     <>
-      <canvas aria-hidden="true" ref={ref} className="orbit" />
+      <div aria-hidden="true" className="orbit">
+        <canvas />
+        <canvas ref={ref} />
+      </div>
       <section className="hero">
         {children}
         <button

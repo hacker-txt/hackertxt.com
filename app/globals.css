@@ -697,7 +697,14 @@ main > .container a:hover,
   transform: scaleX(1);
 }
 @media (prefers-reduced-motion: no-preference) {
+  .live .orbit canvas {
+    position: absolute;
+    inset: 0 auto auto 0;
+    max-width: none;
+    will-change: transform;
+  }
   .live .orbit {
+    overflow: hidden;
     display: block;
     position: sticky;
     top: 0;
@@ -732,8 +739,7 @@ main > .container a:hover,
     z-index: -1;
     background:
       linear-gradient(transparent 74%, var(--night)),
-      url(/observatory.webp) calc(50% + var(--sky-offset, 0px)) center / cover
-        no-repeat;
+      url(/observatory.webp) center center / cover no-repeat;
   }
   .live .scenery:after {
     content: '';

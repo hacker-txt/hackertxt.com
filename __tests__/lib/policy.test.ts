@@ -35,3 +35,19 @@ it.each([
 
 it('allows a subdomain', () =>
   expect(isDomain('my-app.example.com')).toBe(true));
+
+it('round trips optional disclosure fields as single lines', () => {
+  const file = policyLines('no', '', 'hello@example.com', {
+    days: 90,
+    notice: 'Private: please\ncontact us first.',
+  }).join('\n');
+  expect(parseHackerTxt(file)).toMatchObject({
+    responsibleDisclosure: 90,
+    legalNotice: 'Private: please contact us first.',
+  });
+});
+it('omits empty and invalid reporting fields', () => {
+  expect(policyLines('no', '', '', { days: -1, notice: ' ' })).toEqual(
+    policyLines('no'),
+  );
+});

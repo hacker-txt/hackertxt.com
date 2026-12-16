@@ -41,8 +41,13 @@ export function QuickPolicy() {
   const [email, setEmail] = useState('');
   const [permission, setPermission] = useState('no');
   const [scope, setScope] = useState('');
+  const [days, setDays] = useState('');
+  const [notice, setNotice] = useState('');
   const allowed = permission === 'yes';
-  const file = policyLines(permission, scope.trim(), email.trim()).join('\n');
+  const file = policyLines(permission, scope.trim(), email.trim(), {
+    days: Number(days),
+    notice,
+  }).join('\n');
   const invalidDomain = allowed && scope !== '' && !isDomain(scope.trim());
 
   return (
@@ -107,6 +112,27 @@ export function QuickPolicy() {
               placeholder="hello@example.com"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
+            />
+          </label>
+          <label>
+            Disclosure period in days (optional)
+            <input
+              type="number"
+              min="1"
+              max={Number.MAX_SAFE_INTEGER}
+              step="1"
+              placeholder="90"
+              value={days}
+              onChange={(event) => setDays(event.target.value)}
+            />
+          </label>
+          <label>
+            Legal notice (optional)
+            <input
+              type="text"
+              placeholder="Please keep reports confidential."
+              value={notice}
+              onChange={(event) => setNotice(event.target.value)}
             />
           </label>
         </div>
