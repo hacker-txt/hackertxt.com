@@ -2,7 +2,7 @@
 
 import { Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { camera, flight, globePoint, Point, smooth } from '@/lib/orbit';
+import { camera, randomFlight, globePoint, Point, smooth } from '@/lib/orbit';
 
 // Sample the equirectangular land mask once. Wider longitude steps near the poles
 // keep dot spacing even on the sphere. The rendering loop only projects points.
@@ -34,34 +34,6 @@ function continents(image: HTMLImageElement, step: number) {
   }
   return groups;
 }
-
-const cities = [
-  [-74, 41],
-  [-0.13, 51.5],
-  [12.6, 55.7],
-  [29, 41],
-  [55, 25],
-  [103, 1],
-  [140, 36],
-  [-122, 38],
-  [-46, -23],
-  [18, -34],
-  [-99, 19],
-  [77, 28],
-].map(([x, y]) => globePoint(x, y));
-const routes = [
-  [0, 1],
-  [1, 3],
-  [2, 4],
-  [3, 11],
-  [4, 5],
-  [5, 6],
-  [7, 0],
-  [0, 8],
-  [9, 4],
-  [10, 0],
-  [11, 6],
-].map(([a, b]) => flight(cities[a], cities[b]));
 
 export function OrbitScene({ children }: { children: React.ReactNode }) {
   const [paused, setPaused] = useState(false);
@@ -97,6 +69,11 @@ export function OrbitScene({ children }: { children: React.ReactNode }) {
       px = 0,
       py = 0;
     let dots: Point[][] = [];
+    const routes = Array.from({ length: low ? 6 : 10 }, () => ({
+      path: undefined as Point[] | undefined,
+      start: 0,
+      duration: 0,
+    }));
     const stars = Array.from({ length: low ? 90 : 240 }, () => [
       Math.random(),
       Math.random(),
@@ -227,8 +204,18 @@ export function OrbitScene({ children }: { children: React.ReactNode }) {
       });
       c.strokeStyle = '#89ccff87';
       c.lineWidth = 1;
-      routes.forEach((route, i) => {
-        const head = Math.floor(((time * 0.22 + i * 0.31) % 1) * 64);
+      routes.forEach((slot, i) => {
+        if (time >= slot.start + slot.duration) {
+          const first = slot.duration === 0;
+          slot.path = randomFlight(dots[0], project);
+          slot.duration = slot.path ? 2.8 + Math.random() * 3 : 0.4;
+          slot.start = time - (first ? (slot.duration * i) / routes.length : 0);
+        }
+        const route = slot.path;
+        if (!route) return;
+        const phase = (time - slot.start) / slot.duration;
+        c.globalAlpha = smooth(Math.min(phase, 1 - phase) * 6);
+        const head = Math.round(phase * (route.length - 1));
         c.beginPath();
         let drawing = false;
         for (const point of route) {
@@ -246,6 +233,10 @@ export function OrbitScene({ children }: { children: React.ReactNode }) {
         c.stroke();
         project(route[head], q);
         if (q[2] > 0) beacon(2, 0);
+        project(route[0], q);
+        if (q[2] > 0) beacon(3, phase);
+        project(route[route.length - 1], q);
+        if (q[2] > 0) beacon(3, 1 - phase);
       });
       function beacon(radius: number, pulse: number) {
         const x = cx + q[0] * r,
@@ -263,10 +254,6 @@ export function OrbitScene({ children }: { children: React.ReactNode }) {
           c.stroke();
         }
       }
-      cities.forEach((point, i) => {
-        project(point, q);
-        if (q[2] > 0) beacon(3, (time * 0.6 + i * 0.28) % 1);
-      });
       c.globalAlpha = 1;
       telescope?.style.setProperty(
         '--track',

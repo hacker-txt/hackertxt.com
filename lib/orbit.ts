@@ -38,3 +38,30 @@ export function smooth(value: number) {
   const t = Math.max(0, Math.min(1, value));
   return t * t * (3 - 2 * t);
 }
+
+// Pick land in the upper, visible hemisphere at spawn time. Keep endpoints
+// in world coordinates so the route rotates with the underlying map.
+export function randomFlight(
+  land: Point[],
+  project: ReturnType<typeof camera>,
+  random = Math.random,
+) {
+  if (!land.length) return;
+  const view: Point = [0, 0, 0];
+  let from: Point | undefined;
+  for (let attempt = 0; attempt < 160; attempt++) {
+    const point = land[Math.floor(random() * land.length)];
+    project(point, view);
+    if (view[2] < 0.19 || view[1] < 0.62 || Math.abs(view[0]) > 0.76) continue;
+    if (!from) {
+      from = point;
+      continue;
+    }
+    const distance = Math.hypot(
+      point[0] - from[0],
+      point[1] - from[1],
+      point[2] - from[2],
+    );
+    if (distance > 0.18 && distance < 1.25) return flight(from, point);
+  }
+}

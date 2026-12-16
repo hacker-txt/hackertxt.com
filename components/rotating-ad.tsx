@@ -11,6 +11,11 @@ const ads = [
     description: 'Ulties is a software development house, with speciality in security and performance. Reach out for a free quote.'
   },
   {
+    company: 'GetPatched.dev',
+    url: 'https://getpatched.dev',
+    description: 'Explore security backports for open-source dependencies with GetPatched.dev.'
+  },
+  {
     company: 'Your Company',
     url: '/partners',
     description: 'Want to advertise here? Become a partner and reach thousands of security professionals and developers.'
