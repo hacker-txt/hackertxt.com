@@ -9,7 +9,7 @@
           "label": "Allow Pentesting",
           "type": "select",
           "options": ["yes", "no"],
-          "default": "yes",
+          "default": "no",
           "description": "Specify whether security testing is permitted"
         },
         {
@@ -108,7 +108,7 @@
           "label": "Security Contact",
           "type": "email",
           "placeholder": "security@example.com",
-          "description": "Email address for vulnerability reports"
+          "description": "Required for export. Use a monitored inbox for reports."
         },
         {
           "name": "bugBounty",
@@ -126,15 +126,13 @@
           "name": "responsibleDisclosure",
           "label": "Disclosure Timeline (days)",
           "type": "number",
-          "default": 7,
-          "description": "Days before public disclosure is allowed"
+          "description": "Optional. Whole days from receipt of a report until public disclosure."
         },
         {
           "name": "legalNotice",
           "label": "Legal Notice",
-          "type": "textarea",
-          "default": "Unauthorized hacking is illegal. Follow testing rules.",
-          "description": "Legal disclaimer for security testing"
+          "type": "text",
+          "description": "Optional. Only include terms your organization has approved."
         }
       ]
     },
@@ -149,7 +147,7 @@
           "default": [],
           "ruleTemplate": {
             "domains": "",
-            "allowPentesting": "yes",
+            "allowPentesting": "no",
             "testingWindow": "anytime",
             "testingTypesConfig": {}
           }

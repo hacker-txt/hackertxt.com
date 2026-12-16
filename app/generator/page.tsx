@@ -1,9 +1,12 @@
 "use client"
 
 import { useState, useEffect } from 'react';
+import { useConfirmation, PolicyPreview } from '@/components/motion-feedback';
+import { toast } from 'sonner';
 import { Copy, Download, Plus, Trash2, Upload } from 'lucide-react';
 import generatorSchema from '@/lib/generator-schema.json';
-import { parseHackerTxt } from '@/lib/parser';
+import { policyLines, reportingError } from '@/lib/policy';
+import { parseHackerTxt, ReportingPlacementError } from '@/lib/parser';
 
 interface Field {
   name: string;
@@ -33,12 +36,15 @@ interface DomainRule {
 }
 
 export default function Generator() {
-  const [timestamp, setTimestamp] = useState(() => new Date().toISOString());
+  const copied = useConfirmation();
+  const downloaded = useConfirmation();
+  const [timestamp, setTimestamp] = useState('');
+  useEffect(() => setTimestamp(new Date().toISOString()), []);
   const [formData, setFormData] = useState(() => {
     const initialData: Record<string, any> = {};
     generatorSchema.sections.forEach(section => {
       section.fields.forEach(field => {
-        if (field.default !== undefined) {
+        if ('default' in field && field.default !== undefined) {
           initialData[field.name] = field.default;
         }
       });
@@ -115,12 +121,13 @@ export default function Generator() {
         setFormData(config);
         setTimestamp(new Date().toISOString());
       } catch (error) {
-        console.error('Failed to parse hacker.txt:', error);
-        alert('Invalid hacker.txt file format');
+        toast.error(error instanceof ReportingPlacementError ? error.message : 'Invalid hacker.txt file format');
       }
     };
     reader.readAsText(file);
   };
+
+  const exportError = reportingError(formData.securityContact, formData.responsibleDisclosure, formData.bugBounty);
 
   const generateHackerTxt = () => {
     const lines = [
@@ -131,18 +138,19 @@ export default function Generator() {
       '# It specifies what types of security testing are allowed, when they can be performed,',
       '# and how to responsibly disclose any findings.',
       '#',
-      '# Schema: https://hackertxt.com/schema.json',
+      '# Reference: https://hackertxt.com/docs/directives',
       '#',
       `# Generated at ${timestamp}\n`
     ];
 
     // Global settings
-    lines.push(`Allow-Pentesting: ${formData.allowPentesting}`);
+    lines.push(...policyLines(formData.allowPentesting, formData.testingScope, formData.securityContact?.trim(), {
+      days: Number(formData.responsibleDisclosure),
+      notice: formData.legalNotice,
+    }));
+    if (formData.bugBounty) lines.push(`Bug-Bounty: ${formData.bugBounty}`);
 
     if (formData.allowPentesting === 'yes') {
-      if (formData.testingScope) {
-        lines.push(`Testing-Scope: ${formData.testingScope}`);
-      }
       if (formData.testingWindow) {
         lines.push(`Testing-Window: ${formData.testingWindow}`);
       }
@@ -151,19 +159,6 @@ export default function Generator() {
       const globalTestingTypes = generateTestingTypesString(formData.testingTypesConfig || {});
       if (globalTestingTypes) {
         lines.push(`Testing-Types: ${globalTestingTypes}`);
-      }
-
-      if (formData.securityContact) {
-        lines.push(`Security-Contact: ${formData.securityContact}`);
-      }
-      if (formData.bugBounty) {
-        lines.push(`Bug-Bounty: ${formData.bugBounty}`);
-      }
-      if (formData.responsibleDisclosure) {
-        lines.push(`Responsible-Disclosure: ${formData.responsibleDisclosure}`);
-      }
-      if (formData.legalNotice) {
-        lines.push(`\nLegal-Notice: ${formData.legalNotice}`);
       }
 
       // Domain-specific rules
@@ -190,8 +185,14 @@ export default function Generator() {
     return lines.join('\n');
   };
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(generateHackerTxt());
+  const copyToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(generateHackerTxt());
+      copied.confirm();
+      toast.success('File copied');
+    } catch {
+      toast.error('Copy the preview manually.');
+    }
   };
 
   const downloadFile = () => {
@@ -201,6 +202,8 @@ export default function Generator() {
     a.href = url;
     a.download = 'hacker.txt';
     a.click();
+    downloaded.confirm();
+    toast.success('Download started');
     window.URL.revokeObjectURL(url);
   };
 
@@ -209,13 +212,14 @@ export default function Generator() {
       <div className="space-y-6">
         {field.categories?.map(category => (
           <div key={category.name} className="space-y-3">
-            <h4 className="font-medium text-emerald-400">{category.name}</h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <h4 className="font-medium text-blue-100">{category.name}</h4>
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
               {category.types.map(type => (
                 <div key={type} className="flex items-center gap-3">
-                  <span className="text-emerald-300 flex-1">{type}</span>
+                  <span className="text-slate-100 flex-1">{type}</span>
                   <select
-                    className="bg-black border border-emerald-900 rounded-lg p-1.5 text-emerald-300 text-sm"
+                    className="bg-slate-950 border border-blue-400/40 rounded-lg p-1.5 text-slate-100 text-sm"
+                    aria-label={type}
                     value={config[type] || 'undefined'}
                     onChange={(e) => {
                       const newConfig = { ...config };
@@ -245,7 +249,8 @@ export default function Generator() {
       case 'select':
         return (
           <select
-            className="w-full bg-black border border-emerald-900 rounded-lg p-2 text-emerald-300"
+            className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
+            aria-label={field.label}
             value={formData[field.name] || ''}
             onChange={(e) => handleFieldChange(field.name, e.target.value)}
           >
@@ -266,10 +271,11 @@ export default function Generator() {
         return (
           <div className="space-y-4">
             {formData.domainRules?.map((rule: DomainRule, index: number) => (
-              <div key={index} className="border border-emerald-900 rounded-lg p-4 space-y-4">
+              <div key={index} className="reveal-field border border-blue-400/40 rounded-lg p-4 space-y-4">
                 <div className="flex justify-between items-start">
-                  <h4 className="text-lg font-semibold text-emerald-400">Domain Rule {index + 1}</h4>
+                  <h4 className="text-lg font-semibold text-blue-100">Domain Rule {index + 1}</h4>
                   <button
+                    aria-label={`Remove domain rule ${index+1}`}
                     onClick={() => removeDomainRule(index)}
                     className="text-red-500 hover:text-red-400"
                   >
@@ -279,10 +285,11 @@ export default function Generator() {
                 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm text-emerald-400 mb-1">Domains</label>
+                    <label className="block text-sm text-blue-100 mb-1">Domains</label>
                     <input
                       type="text"
-                      className="w-full bg-black border border-emerald-900 rounded-lg p-2 text-emerald-300"
+                      className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
+                      aria-label={`Domain rule ${index+1} domains`}
                       value={rule.domains}
                       onChange={(e) => updateDomainRule(index, 'domains', e.target.value)}
                       placeholder="api.example.com, admin.example.com"
@@ -290,9 +297,10 @@ export default function Generator() {
                   </div>
 
                   <div>
-                    <label className="block text-sm text-emerald-400 mb-1">Allow Pentesting</label>
+                    <label className="block text-sm text-blue-100 mb-1">Allow Pentesting</label>
                     <select
-                      className="w-full bg-black border border-emerald-900 rounded-lg p-2 text-emerald-300"
+                      className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
+                      aria-label={`Domain rule ${index+1} allowPentesting`}
                       value={rule.allowPentesting}
                       onChange={(e) => updateDomainRule(index, 'allowPentesting', e.target.value)}
                     >
@@ -302,10 +310,11 @@ export default function Generator() {
                   </div>
 
                   <div>
-                    <label className="block text-sm text-emerald-400 mb-1">Testing Window</label>
+                    <label className="block text-sm text-blue-100 mb-1">Testing Window</label>
                     <input
                       type="text"
-                      className="w-full bg-black border border-emerald-900 rounded-lg p-2 text-emerald-300"
+                      className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
+                      aria-label={`Domain rule ${index+1} testingWindow`}
                       value={rule.testingWindow}
                       onChange={(e) => updateDomainRule(index, 'testingWindow', e.target.value)}
                       placeholder="anytime or 00:00-06:00 UTC"
@@ -313,7 +322,7 @@ export default function Generator() {
                   </div>
 
                   <div>
-                    <label className="block text-sm text-emerald-400 mb-1">Testing Types</label>
+                    <label className="block text-sm text-blue-100 mb-1">Testing Types</label>
                     {renderTestingTypesMatrix(
                       generatorSchema.sections.find(s => s.title === "Testing Types")?.fields[0] as Field,
                       rule.testingTypesConfig || {},
@@ -326,7 +335,7 @@ export default function Generator() {
             
             <button
               onClick={addDomainRule}
-              className="flex items-center gap-2 px-4 py-2 border border-emerald-900 rounded-lg text-emerald-400 hover:bg-emerald-900/20"
+              className="flex items-center gap-2 px-4 py-2 border border-blue-400/40 rounded-lg text-blue-100 hover:bg-blue-900/20"
             >
               <Plus className="w-4 h-4" />
               Add Domain Rule
@@ -337,7 +346,8 @@ export default function Generator() {
       case 'textarea':
         return (
           <textarea
-            className="w-full bg-black border border-emerald-900 rounded-lg p-2 text-emerald-300"
+            className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
+            aria-label={field.label}
             value={formData[field.name] || ''}
             onChange={(e) => handleFieldChange(field.name, e.target.value)}
             placeholder={field.placeholder}
@@ -348,8 +358,11 @@ export default function Generator() {
       default:
         return (
           <input
-            type={field.type}
-            className="w-full bg-black border border-emerald-900 rounded-lg p-2 text-emerald-300"
+            type={field.name === 'responsibleDisclosure' ? 'text' : field.type}
+            inputMode={field.name === 'responsibleDisclosure' ? 'numeric' : undefined}
+            required={field.name === 'securityContact'}
+            className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
+            aria-label={field.label}
             value={formData[field.name] || ''}
             onChange={(e) => handleFieldChange(field.name, e.target.value)}
             placeholder={field.placeholder}
@@ -360,10 +373,10 @@ export default function Generator() {
 
   return (
     <div className="container mx-auto px-4 py-12">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-4xl font-bold text-emerald-500">hacker.txt Generator</h1>
+      <div className="flex flex-wrap gap-5 justify-between items-center mb-8">
+        <h1 className="text-4xl font-bold text-white">hacker.txt Generator</h1>
         <div className="flex gap-4">
-          <label className="flex items-center gap-2 px-4 py-2 border border-emerald-900 rounded-lg text-emerald-400 hover:bg-emerald-900/20 cursor-pointer">
+          <label className="flex items-center gap-2 px-4 py-2 border border-blue-400/40 rounded-lg text-blue-100 hover:bg-blue-900/20 cursor-pointer">
             <Upload className="w-4 h-4" />
             Import hacker.txt
             <input
@@ -376,23 +389,23 @@ export default function Generator() {
         </div>
       </div>
       
-      <div className="grid md:grid-cols-2 gap-8">
-        <div className="space-y-8">
-          {generatorSchema.sections.map((section, index) => {
-            // Only show the first section (Basic Configuration) if pentesting is not allowed
-            if (formData.allowPentesting !== 'yes' && index > 0) {
-              return null;
-            }
+      <div className="grid lg:grid-cols-2 gap-8">
+        <div className="space-y-8 min-w-0">
+          {generatorSchema.sections.map((section) => {
+            const fields = section.fields.filter(field =>
+              formData.allowPentesting === 'yes' || ['allowPentesting', 'securityContact', 'responsibleDisclosure', 'legalNotice', 'bugBounty'].includes(field.name)
+            );
+            if (!fields.length) return null;
 
             return (
-              <div key={section.title} className="space-y-6">
-                <h2 className="text-2xl font-bold text-emerald-400">{section.title}</h2>
-                {section.fields.map(field => (
+              <div key={section.title} className="space-y-6 panel p-6 reveal-field">
+                <h2 className="text-2xl font-bold text-blue-100">{section.title}</h2>
+                {fields.map(field => (
                   <div key={field.name}>
-                    <label className="block text-emerald-400 mb-2">
+                    <label className="block text-blue-100 mb-2">
                       {field.label}
                       {field.description && (
-                        <span className="block text-sm text-emerald-500/60 mt-1">
+                        <span className="block text-sm text-blue-200 mt-1">
                           {field.description}
                         </span>
                       )}
@@ -405,28 +418,31 @@ export default function Generator() {
           })}
         </div>
 
-        <div className="rounded-lg border border-emerald-900 bg-black/50 p-6">
+        <div className="panel p-6 min-w-0 self-start lg:sticky lg:top-8 lg:max-h-[90vh] overflow-auto">
           <div className="flex justify-between items-center mb-4">
-            <h3 className="text-emerald-400 font-bold">Generated hacker.txt</h3>
+            <h3 className="text-blue-100 font-bold">Live preview</h3>
             <div className="space-x-2">
               <button
+                disabled={!!exportError}
                 onClick={copyToClipboard}
-                className="p-2 rounded-lg border border-emerald-900 hover:bg-emerald-900/20"
+                className="p-2 rounded-lg border border-blue-400/40 hover:bg-blue-900/20 disabled:opacity-40 disabled:cursor-not-allowed"
                 title="Copy to clipboard"
               >
-                <Copy className="w-5 h-5" />
+                {copied.icon || <Copy className="w-5 h-5" />}
               </button>
               <button
+                disabled={!!exportError}
                 onClick={downloadFile}
-                className="p-2 rounded-lg border border-emerald-900 hover:bg-emerald-900/20"
+                className="p-2 rounded-lg border border-blue-400/40 hover:bg-blue-900/20 disabled:opacity-40 disabled:cursor-not-allowed"
                 title="Download file"
               >
-                <Download className="w-5 h-5" />
+                {downloaded.icon || <Download className="w-5 h-5" />}
               </button>
             </div>
           </div>
-          <pre className="text-sm text-emerald-300/90 overflow-x-auto whitespace-pre-wrap">
-            <code>{generateHackerTxt()}</code>
+          <p role="status" className="text-sm text-blue-200 mb-3">{exportError}</p>
+          <pre className="text-sm text-slate-100/90 overflow-x-auto whitespace-pre-wrap">
+            <code><PolicyPreview value={generateHackerTxt()}/></code>
           </pre>
         </div>
       </div>

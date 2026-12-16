@@ -83,11 +83,11 @@ export default function WebsitesPage() {
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="max-w-4xl mx-auto">
-        <div className="flex justify-between items-center mb-8">
-          <h1 className="text-4xl font-bold text-emerald-500">Websites Using hacker.txt</h1>
+        <div className="flex flex-wrap gap-5 justify-between items-center mb-8">
+          <h1 className="text-4xl font-bold text-white">Websites Using hacker.txt</h1>
           <button
             onClick={() => setShowSubmitForm(!showSubmitForm)}
-            className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-black rounded-lg hover:bg-emerald-500 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-white text-black rounded-lg hover:bg-blue-200 transition-colors"
           >
             <Plus className="w-4 h-4" />
             Add Website
@@ -95,47 +95,47 @@ export default function WebsitesPage() {
         </div>
 
         {showSubmitForm && (
-          <form onSubmit={handleSubmit} className="mb-12 p-6 border border-emerald-900 rounded-lg bg-black/50">
-            <h2 className="text-2xl font-bold text-emerald-400 mb-6">Submit Your Website</h2>
+          <form onSubmit={handleSubmit} className="mb-12 p-6 border border-blue-400/40 rounded-lg bg-slate-950/60">
+            <h2 className="text-2xl font-bold text-blue-100 mb-6">Submit Your Website</h2>
             <div className="space-y-6">
               {/* Website Details Section */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-emerald-400">Website Details</h3>
+                <h3 className="text-lg font-semibold text-blue-100">Website Details</h3>
                 <div>
-                  <label className="block text-sm text-emerald-400 mb-1">Website Name</label>
+                  <label className="block text-sm text-blue-100 mb-1">Website Name</label>
                   <input
                     type="text"
                     required
-                    className="w-full bg-black border border-emerald-900 rounded-lg p-2 text-emerald-300"
+                    className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
                     value={newWebsite.name}
                     onChange={(e) => setNewWebsite({ ...newWebsite, name: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-emerald-400 mb-1">Website URL</label>
+                  <label className="block text-sm text-blue-100 mb-1">Website URL</label>
                   <input
                     type="url"
                     required
-                    className="w-full bg-black border border-emerald-900 rounded-lg p-2 text-emerald-300"
+                    className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
                     value={newWebsite.url}
                     onChange={(e) => setNewWebsite({ ...newWebsite, url: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-emerald-400 mb-1">hacker.txt URL</label>
+                  <label className="block text-sm text-blue-100 mb-1">hacker.txt URL</label>
                   <input
                     type="url"
                     required
-                    className="w-full bg-black border border-emerald-900 rounded-lg p-2 text-emerald-300"
+                    className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
                     value={newWebsite.hackerTxtUrl}
                     onChange={(e) => setNewWebsite({ ...newWebsite, hackerTxtUrl: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-emerald-400 mb-1">Description</label>
+                  <label className="block text-sm text-blue-100 mb-1">Description</label>
                   <textarea
                     required
-                    className="w-full bg-black border border-emerald-900 rounded-lg p-2 text-emerald-300"
+                    className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
                     rows={3}
                     value={newWebsite.description}
                     onChange={(e) => setNewWebsite({ ...newWebsite, description: e.target.value })}
@@ -145,23 +145,23 @@ export default function WebsitesPage() {
 
               {/* Contact Details Section */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-emerald-400">Contact Details</h3>
+                <h3 className="text-lg font-semibold text-blue-100">Contact Details</h3>
                 <div>
-                  <label className="block text-sm text-emerald-400 mb-1">Your Name</label>
+                  <label className="block text-sm text-blue-100 mb-1">Your Name</label>
                   <input
                     type="text"
                     required
-                    className="w-full bg-black border border-emerald-900 rounded-lg p-2 text-emerald-300"
+                    className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
                     value={newWebsite.contactName}
                     onChange={(e) => setNewWebsite({ ...newWebsite, contactName: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-emerald-400 mb-1">Your Email</label>
+                  <label className="block text-sm text-blue-100 mb-1">Your Email</label>
                   <input
                     type="email"
                     required
-                    className="w-full bg-black border border-emerald-900 rounded-lg p-2 text-emerald-300"
+                    className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
                     value={newWebsite.contactEmail}
                     onChange={(e) => setNewWebsite({ ...newWebsite, contactEmail: e.target.value })}
                   />
@@ -172,14 +172,14 @@ export default function WebsitesPage() {
                 <button
                   type="button"
                   onClick={() => setShowSubmitForm(false)}
-                  className="px-4 py-2 border border-emerald-900 rounded-lg text-emerald-400 hover:bg-emerald-900/20"
+                  className="px-4 py-2 border border-blue-400/40 rounded-lg text-blue-100 hover:bg-blue-900/20"
                   disabled={isSubmitting}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-emerald-600 text-black rounded-lg hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-2 bg-white text-black rounded-lg hover:bg-blue-200 disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? 'Submitting...' : 'Submit'}
@@ -193,16 +193,16 @@ export default function WebsitesPage() {
           {initialWebsites.map((website, index) => (
             <div
               key={index}
-              className="p-6 border border-emerald-900 rounded-lg bg-black/50 space-y-4"
+              className="p-6 border border-blue-400/40 rounded-lg bg-slate-950/60 space-y-4"
             >
               <div className="flex justify-between items-start">
-                <h2 className="text-2xl font-bold text-emerald-400">{website.name}</h2>
+                <h2 className="text-2xl font-bold text-blue-100">{website.name}</h2>
                 <div className="flex gap-3">
                   <Link
                     href={website.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-emerald-500 hover:text-emerald-400"
+                    className="flex items-center gap-1 text-white hover:text-blue-100"
                   >
                     <ExternalLink className="w-4 h-4" />
                     Website
@@ -211,14 +211,14 @@ export default function WebsitesPage() {
                     href={website.hackerTxtUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-emerald-500 hover:text-emerald-400"
+                    className="flex items-center gap-1 text-white hover:text-blue-100"
                   >
                     <FileText className="w-4 h-4" />
                     hacker.txt
                   </Link>
                 </div>
               </div>
-              <p className="text-emerald-300/80">{website.description}</p>
+              <p className="text-slate-100/80">{website.description}</p>
             </div>
           ))}
         </div>

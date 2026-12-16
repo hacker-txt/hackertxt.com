@@ -29,7 +29,15 @@ Bug-Bounty: https://bugbounty.example.com
 Define your disclosure timeline expectations:
 
 ```txt
-Responsible-Disclosure: 90 days
+Responsible-Disclosure: 90
 ```
 
-This indicates researchers should wait 90 days after reporting before public disclosure.
+This example requests 90 calendar days from receipt of a report until public disclosure. Both generators leave the period blank by default. Omit it unless you have an agreed policy. Older files with a suffix such as `90 days` are accepted on import.
+
+## Reporting without testing permission
+
+Both generators start with testing off and require a contact email to export. Use a monitored team inbox. Older files without a contact can still be imported. A reporting address does not grant permission to test.
+
+## Publish security.txt separately
+
+Use [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116.html) for reporting contact discovery. Publish `/.well-known/security.txt` over HTTPS with a `Contact` URI and an `Expires` timestamp less than a year ahead. Schedule a review before expiry. Keep both files consistent. The expiry date applies to the contact file, not to the disclosure period.

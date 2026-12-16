@@ -46,7 +46,7 @@ export function DocSidebar({ links }: DocSidebarProps) {
     <div className="w-full">
       <button
         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        className="w-full flex items-center justify-between p-4 text-emerald-500 bg-black/50 rounded-lg border border-emerald-900/50"
+        className="w-full flex items-center justify-between p-4 text-white bg-slate-950/60 rounded-lg border border-blue-400/30"
       >
         <div className="flex items-center gap-2">
           <Menu className="w-5 h-5" />
@@ -61,11 +61,11 @@ export function DocSidebar({ links }: DocSidebarProps) {
       </button>
 
       {isMobileMenuOpen && (
-        <div className="mt-2 p-4 bg-black/50 rounded-lg border border-emerald-900/50">
+        <div className="mt-2 p-4 bg-slate-950/60 rounded-lg border border-blue-400/30">
           <div className="space-y-6">
             {categories.map(category => (
               <div key={category}>
-                <h3 className="text-sm font-semibold text-emerald-500 uppercase tracking-wider mb-3">
+                <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-3">
                   {category}
                 </h3>
                 <div className="space-y-1">
@@ -79,8 +79,8 @@ export function DocSidebar({ links }: DocSidebarProps) {
                         className={cn(
                           "block px-4 py-2 rounded-lg text-sm transition-colors",
                           pathname === `/docs/${link.slug}`
-                            ? "text-emerald-500 bg-emerald-500/10"
-                            : "text-emerald-500/60 hover:text-emerald-500 hover:bg-emerald-500/5"
+                            ? "text-white bg-blue-500/10"
+                            : "text-blue-200 hover:text-white hover:bg-blue-500/5"
                         )}
                       >
                         {link.title}
@@ -105,8 +105,8 @@ export function DocSidebar({ links }: DocSidebarProps) {
             className={cn(
               "w-full flex items-center justify-between p-4 text-left transition-colors",
               expandedCategories.includes(category)
-                ? "text-emerald-500 bg-emerald-500/5"
-                : "text-emerald-500/70 hover:text-emerald-500 hover:bg-emerald-500/5"
+                ? "text-white bg-blue-500/5"
+                : "text-blue-200 hover:text-white hover:bg-blue-500/5"
             )}
           >
             <span className="text-sm font-semibold uppercase tracking-wider">{category}</span>
@@ -119,7 +119,7 @@ export function DocSidebar({ links }: DocSidebarProps) {
           </button>
           
           {expandedCategories.includes(category) && (
-            <div className="border-t border-emerald-900/50">
+            <div className="border-t border-blue-400/30">
               {links
                 .filter(link => link.category === category)
                 .map(link => (
@@ -129,8 +129,8 @@ export function DocSidebar({ links }: DocSidebarProps) {
                     className={cn(
                       "block px-4 py-3 text-sm transition-colors",
                       pathname === `/docs/${link.slug}`
-                        ? "text-emerald-500 bg-emerald-500/10"
-                        : "text-emerald-500/60 hover:text-emerald-500 hover:bg-emerald-500/5"
+                        ? "text-white bg-blue-500/10"
+                        : "text-blue-200 hover:text-white hover:bg-blue-500/5"
                     )}
                   >
                     {link.title}
