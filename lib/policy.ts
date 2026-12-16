@@ -1,3 +1,27 @@
+import { z } from 'zod';
+
+export function reportingError(
+  contact = '',
+  days: string | number = '',
+  bounty = '',
+) {
+  if (!z.string().email().safeParse(contact.trim()).success)
+    return 'Enter a valid contact email.';
+  if (
+    days !== '' &&
+    (!/^\d+$/.test(String(days)) ||
+      !Number.isSafeInteger(Number(days)) ||
+      Number(days) < 1)
+  )
+    return 'Enter a positive whole number of days or leave the disclosure period blank.';
+  if (
+    bounty &&
+    (!/^https:\/\//i.test(bounty) ||
+      !z.string().url().safeParse(bounty).success)
+  )
+    return 'Use an HTTPS address for the bounty program.';
+}
+
 export function isDomain(value: string) {
   const labels = value.split('.');
   return (

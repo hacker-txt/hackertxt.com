@@ -6,7 +6,7 @@ description: Learn about the hacker.txt specification and how it helps define se
 
 # Introduction to hacker.txt
 
-The `hacker.txt` file is a standardized way to communicate security testing boundaries to ethical hackers and automated tools. It helps organizations clearly define what types of security testing are allowed and provides guidelines for responsible disclosure.
+The `hacker.txt` file is a proposed format for communicating security testing boundaries to ethical hackers and automated tools. It helps organizations clearly define what types of security testing are allowed and provides guidelines for responsible disclosure.
 
 ## Why hacker.txt?
 

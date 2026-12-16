@@ -35,7 +35,7 @@ Allow-Pentesting: no
 
 - Domain-specific rules inherit global settings unless explicitly overridden
 - Global settings are defined at the top of the file
-- Each `Rules` section can override any directive for its specific domains
+- Reporting fields are global. Place `Security-Contact`, `Bug-Bounty`, `Responsible-Disclosure` and `Legal-Notice` before the first `Rules` section. The importer rejects reporting fields inside domain rules.
 
 ## Priority
 
@@ -50,7 +50,7 @@ Allow-Pentesting: no
 Allow-Pentesting: yes
 Security-Contact: security@example.com
 Testing-Types: XSS, CSRF
-Responsible-Disclosure: 90 days
+Responsible-Disclosure: 90
 
 # API-specific rules
 Rules: api.example.com

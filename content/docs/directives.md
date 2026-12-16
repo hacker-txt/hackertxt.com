@@ -77,7 +77,7 @@ Links to bug bounty program information.
 Bug-Bounty: https://bugbounty.example.com
 ```
 
-- URL to bug bounty program details
+- URL to bug bounty program details. The generator requires HTTPS for export, including for imported files.
 - Required: No
 
 ## Responsible-Disclosure
@@ -85,12 +85,12 @@ Bug-Bounty: https://bugbounty.example.com
 Defines the timeline for responsible disclosure.
 
 ```txt
-Responsible-Disclosure: 90 days
+Responsible-Disclosure: 90
 ```
 
 - Number of days before public disclosure
 - Required: No
-- Default: Implementation-dependent
+- Default: omitted. Use a positive whole number of days from receipt of the report.
 
 ## Legal-Notice
 
@@ -127,7 +127,7 @@ Testing-Window: anytime
 Testing-Types: SQLi, XSS, CSRF, -DDoS, -Bruteforce
 Security-Contact: security@example.com
 Bug-Bounty: https://bugbounty.example.com
-Responsible-Disclosure: 90 days
+Responsible-Disclosure: 90
 
 Legal-Notice: Unauthorized testing is prohibited.
 

@@ -5,8 +5,8 @@ import { useConfirmation, PolicyPreview } from '@/components/motion-feedback';
 import { toast } from 'sonner';
 import { Copy, Download, Plus, Trash2, Upload } from 'lucide-react';
 import generatorSchema from '@/lib/generator-schema.json';
-import { policyLines } from '@/lib/policy';
-import { parseHackerTxt } from '@/lib/parser';
+import { policyLines, reportingError } from '@/lib/policy';
+import { parseHackerTxt, ReportingPlacementError } from '@/lib/parser';
 
 interface Field {
   name: string;
@@ -44,7 +44,7 @@ export default function Generator() {
     const initialData: Record<string, any> = {};
     generatorSchema.sections.forEach(section => {
       section.fields.forEach(field => {
-        if (field.default !== undefined) {
+        if ('default' in field && field.default !== undefined) {
           initialData[field.name] = field.default;
         }
       });
@@ -121,12 +121,13 @@ export default function Generator() {
         setFormData(config);
         setTimestamp(new Date().toISOString());
       } catch (error) {
-        console.error('Failed to parse hacker.txt:', error);
-        alert('Invalid hacker.txt file format');
+        toast.error(error instanceof ReportingPlacementError ? error.message : 'Invalid hacker.txt file format');
       }
     };
     reader.readAsText(file);
   };
+
+  const exportError = reportingError(formData.securityContact, formData.responsibleDisclosure, formData.bugBounty);
 
   const generateHackerTxt = () => {
     const lines = [
@@ -137,13 +138,17 @@ export default function Generator() {
       '# It specifies what types of security testing are allowed, when they can be performed,',
       '# and how to responsibly disclose any findings.',
       '#',
-      '# Schema: https://hackertxt.com/schema.json',
+      '# Reference: https://hackertxt.com/docs/directives',
       '#',
       `# Generated at ${timestamp}\n`
     ];
 
     // Global settings
-    lines.push(...policyLines(formData.allowPentesting, formData.testingScope, formData.securityContact));
+    lines.push(...policyLines(formData.allowPentesting, formData.testingScope, formData.securityContact?.trim(), {
+      days: Number(formData.responsibleDisclosure),
+      notice: formData.legalNotice,
+    }));
+    if (formData.bugBounty) lines.push(`Bug-Bounty: ${formData.bugBounty}`);
 
     if (formData.allowPentesting === 'yes') {
       if (formData.testingWindow) {
@@ -154,16 +159,6 @@ export default function Generator() {
       const globalTestingTypes = generateTestingTypesString(formData.testingTypesConfig || {});
       if (globalTestingTypes) {
         lines.push(`Testing-Types: ${globalTestingTypes}`);
-      }
-
-      if (formData.bugBounty) {
-        lines.push(`Bug-Bounty: ${formData.bugBounty}`);
-      }
-      if (formData.responsibleDisclosure) {
-        lines.push(`Responsible-Disclosure: ${formData.responsibleDisclosure}`);
-      }
-      if (formData.legalNotice) {
-        lines.push(`\nLegal-Notice: ${formData.legalNotice}`);
       }
 
       // Domain-specific rules
@@ -363,7 +358,9 @@ export default function Generator() {
       default:
         return (
           <input
-            type={field.type}
+            type={field.name === 'responsibleDisclosure' ? 'text' : field.type}
+            inputMode={field.name === 'responsibleDisclosure' ? 'numeric' : undefined}
+            required={field.name === 'securityContact'}
             className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
             aria-label={field.label}
             value={formData[field.name] || ''}
@@ -396,7 +393,7 @@ export default function Generator() {
         <div className="space-y-8 min-w-0">
           {generatorSchema.sections.map((section) => {
             const fields = section.fields.filter(field =>
-              formData.allowPentesting === 'yes' || field.name === 'allowPentesting' || field.name === 'securityContact'
+              formData.allowPentesting === 'yes' || ['allowPentesting', 'securityContact', 'responsibleDisclosure', 'legalNotice', 'bugBounty'].includes(field.name)
             );
             if (!fields.length) return null;
 
@@ -426,21 +423,24 @@ export default function Generator() {
             <h3 className="text-blue-100 font-bold">Live preview</h3>
             <div className="space-x-2">
               <button
+                disabled={!!exportError}
                 onClick={copyToClipboard}
-                className="p-2 rounded-lg border border-blue-400/40 hover:bg-blue-900/20"
+                className="p-2 rounded-lg border border-blue-400/40 hover:bg-blue-900/20 disabled:opacity-40 disabled:cursor-not-allowed"
                 title="Copy to clipboard"
               >
                 {copied.icon || <Copy className="w-5 h-5" />}
               </button>
               <button
+                disabled={!!exportError}
                 onClick={downloadFile}
-                className="p-2 rounded-lg border border-blue-400/40 hover:bg-blue-900/20"
+                className="p-2 rounded-lg border border-blue-400/40 hover:bg-blue-900/20 disabled:opacity-40 disabled:cursor-not-allowed"
                 title="Download file"
               >
                 {downloaded.icon || <Download className="w-5 h-5" />}
               </button>
             </div>
           </div>
+          <p role="status" className="text-sm text-blue-200 mb-3">{exportError}</p>
           <pre className="text-sm text-slate-100/90 overflow-x-auto whitespace-pre-wrap">
             <code><PolicyPreview value={generateHackerTxt()}/></code>
           </pre>

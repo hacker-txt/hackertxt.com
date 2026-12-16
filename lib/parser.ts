@@ -11,13 +11,15 @@ const hackerTxtSchema = z.object({
   legalNotice: z.string().optional(),
   domainRules: z.array(z.object({
     domains: z.string(),
-    allowPentesting: z.enum(['yes', 'no']).default('yes'),
+    allowPentesting: z.enum(['yes', 'no']).default('no'),
     testingWindow: z.string().default('anytime'),
     testingTypesConfig: z.record(z.enum(['allowed', 'disallowed', 'undefined'])).default({})
   })).optional()
 });
 
 export type HackerTxtConfig = z.infer<typeof hackerTxtSchema>;
+
+export class ReportingPlacementError extends Error {}
 
 export function parseHackerTxt(content: string): HackerTxtConfig {
   const lines = content.split('\n');
@@ -54,7 +56,7 @@ export function parseHackerTxt(content: string): HackerTxtConfig {
       currentSection = 'rule';
       currentRule = {
         domains: trimmedLine.slice(6).trim(),
-        allowPentesting: 'yes',
+        allowPentesting: config.allowPentesting ?? 'no',
         testingWindow: 'anytime',
         testingTypesConfig: {}
       };
@@ -86,7 +88,9 @@ export function parseHackerTxt(content: string): HackerTxtConfig {
           config.bugBounty = value;
           break;
         case 'Responsible-Disclosure':
-          config.responsibleDisclosure = parseInt(value);
+          const period = /^(\d+)(?:\s+days?)?$/i.exec(value);
+          if (!period || !Number.isSafeInteger(Number(period[1]))) throw new Error('Invalid disclosure period');
+          config.responsibleDisclosure = Number(period[1]);
           break;
         case 'Legal-Notice':
           config.legalNotice = value;
@@ -94,6 +98,11 @@ export function parseHackerTxt(content: string): HackerTxtConfig {
       }
     } else if (currentSection === 'rule' && currentRule) {
       switch (directive) {
+        case 'Security-Contact':
+        case 'Bug-Bounty':
+        case 'Responsible-Disclosure':
+        case 'Legal-Notice':
+          throw new ReportingPlacementError(`${directive} is global. Place it before the first Rules section.`);
         case 'Allow-Pentesting':
           currentRule.allowPentesting = value;
           break;

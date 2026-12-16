@@ -5,8 +5,7 @@ import { useState } from 'react';
 import { ArrowRight, Copy, File } from 'lucide-react';
 import { toast } from 'sonner';
 import Link from 'next/link';
-import { isDomain, policyLines } from '@/lib/policy';
-import { z } from 'zod';
+import { isDomain, policyLines, reportingError } from '@/lib/policy';
 
 const sample = 'Allow-Pentesting: no\nSecurity-Contact: hello@example.com';
 
@@ -55,8 +54,9 @@ export function QuickPolicy() {
       onSubmit={(event) => {
         event.preventDefault();
         if (invalidDomain) return;
-        if (!z.string().email().safeParse(email.trim()).success) {
-          toast.error('Enter a valid contact email.');
+        const error = reportingError(email, days);
+        if (error) {
+          toast.error(error);
           return;
         }
         const a = document.createElement('a');
@@ -121,7 +121,7 @@ export function QuickPolicy() {
               min="1"
               max={Number.MAX_SAFE_INTEGER}
               step="1"
-              placeholder="90"
+              placeholder="Whole days"
               value={days}
               onChange={(event) => setDays(event.target.value)}
             />
