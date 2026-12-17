@@ -1,5 +1,10 @@
 import { FileText } from 'lucide-react';
 
+export const metadata = {
+  title: 'Specification — HackerTXT',
+  description: 'Read the hacker.txt format and how to publish a clear security policy.',
+};
+
 export default function Docs() {
   return (
     <div className="container mx-auto px-4 py-12">

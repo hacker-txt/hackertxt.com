@@ -7,6 +7,8 @@ import { SiteNav } from '@/components/site-nav';
 import { SiteFooter } from '@/components/site-footer';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://hackertxt.com'),
+  alternates: { canonical: './' },
   title: 'HackerTXT - Security Testing Guidelines Specification',
   description:
     'Documentation and generator for hacker.txt files - Define security testing boundaries for your website',

@@ -1,5 +1,10 @@
 import { ExternalLink } from 'lucide-react';
 
+export const metadata = {
+  title: 'Partners — HackerTXT',
+  description: 'Meet the partners supporting the hacker.txt specification.',
+};
+
 export default function PartnersPage() {
   return (
     <div className="container mx-auto px-4 py-12">
