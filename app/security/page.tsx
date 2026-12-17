@@ -1,3 +1,8 @@
+export const metadata = {
+  title: 'Security policy — HackerTXT',
+  description: 'Learn how to report security issues to HackerTXT.',
+};
+
 export default function SecurityPage() {
   return (
     <div className="container mx-auto px-4 py-12">
