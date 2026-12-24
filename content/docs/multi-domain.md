@@ -27,7 +27,6 @@ Testing-Types: XSS, CSRF, SQLi
 Testing-Window: anytime
 
 Rules: static.example.com
-Testing-Types: -All
 Allow-Pentesting: no
 ```
 
@@ -35,7 +34,7 @@ Allow-Pentesting: no
 
 - Domain-specific rules inherit global settings unless explicitly overridden
 - Global settings are defined at the top of the file
-- Reporting fields are global. Place `Security-Contact`, `Bug-Bounty`, `Responsible-Disclosure` and `Legal-Notice` before the first `Rules` section. The importer rejects reporting fields inside domain rules.
+- Reporting fields are global. Place `Security-Contact`, `Bug-Bounty`, `Responsible-Disclosure` and `Legal-Notice` before the first `Rules` section. The importer rejects reporting fields inside domain rules, and lines it does not recognize.
 
 ## Priority
 

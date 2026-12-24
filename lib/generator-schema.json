@@ -148,7 +148,6 @@
           "ruleTemplate": {
             "domains": "",
             "allowPentesting": "no",
-            "testingWindow": "anytime",
             "testingTypesConfig": {}
           }
         }

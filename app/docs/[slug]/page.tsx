@@ -48,7 +48,7 @@ const MarkdownComponents = {
   },
   pre: ({ children, ...props }: React.HTMLProps<HTMLPreElement>) => {
     return (
-      <pre {...props} className="bg-blue-950/50 rounded-lg p-4 overflow-x-auto">
+      <pre {...props} tabIndex={0} className="bg-blue-950/50 rounded-lg p-4 overflow-x-auto">
         {children}
       </pre>
     );

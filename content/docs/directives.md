@@ -114,7 +114,7 @@ Testing-Window: 00:00-04:00 UTC
 ```
 
 - Starts a new section for domain-specific rules
-- Can override any other directive
+- Can override `Allow-Pentesting`, `Testing-Window` and `Testing-Types`. Omitted directives inherit the global value
 - Required: No
 
 ## Example Configuration

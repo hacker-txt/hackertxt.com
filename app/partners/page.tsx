@@ -44,7 +44,7 @@ export default function PartnersPage() {
             <li>Willingness to promote standardized security testing</li>
           </ul>
 
-          <div className="mt-12 p-6 border border-blue-400/40 rounded-lg bg-slate-950/60">
+          <div id="get-started" className="mt-12 p-6 border border-blue-400/40 rounded-lg bg-slate-950/60">
             <h2 className="text-2xl font-bold text-blue-100 mt-0">Get Started</h2>
             <p>
               Interested in becoming a partner? Contact us to discuss partnership opportunities:
@@ -82,7 +82,7 @@ export default function PartnersPage() {
                   Join our partnership program and showcase your commitment to web security.
                 </p>
                 <a 
-                  href="#"
+                  href="#get-started"
                   className="inline-flex items-center gap-1 text-white hover:text-blue-100 mt-2"
                 >
                   Learn More

@@ -1,13 +1,5 @@
 import { NextResponse } from 'next/server';
-
-interface WebsiteSubmission {
-  name: string;
-  url: string;
-  hackerTxtUrl: string;
-  description: string;
-  contactName: string;
-  contactEmail: string;
-}
+import { websiteSubmission } from '@/lib/website-submission';
 
 export async function POST(request: Request) {
   try {
@@ -20,16 +12,17 @@ export async function POST(request: Request) {
       );
     }
 
-    const submission: WebsiteSubmission = await request.json();
+    const parsed = websiteSubmission.safeParse(
+      await request.json().catch(() => null)
+    );
 
-    // Validate submission
-    if (!submission.name || !submission.url || !submission.hackerTxtUrl || 
-        !submission.description || !submission.contactName || !submission.contactEmail) {
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: 'Missing required fields' },
+        { error: parsed.error.issues[0].message },
         { status: 400 }
       );
     }
+    const submission = parsed.data;
 
     // Create Discord message
     const message = {
