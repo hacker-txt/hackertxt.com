@@ -11,18 +11,48 @@ const hackerTxtSchema = z.object({
   legalNotice: z.string().optional(),
   domainRules: z.array(z.object({
     domains: z.string(),
-    allowPentesting: z.enum(['yes', 'no']).default('no'),
-    testingWindow: z.string().default('anytime'),
+    // Undefined settings inherit the global value.
+    allowPentesting: z.enum(['yes', 'no']).optional(),
+    testingWindow: z.string().optional(),
     testingTypesConfig: z.record(z.enum(['allowed', 'disallowed', 'undefined'])).default({})
   })).optional()
 });
 
 export type HackerTxtConfig = z.infer<typeof hackerTxtSchema>;
 
-export class ReportingPlacementError extends Error {}
+// The message is safe to show to the person importing the file.
+export class PolicyImportError extends Error {}
+
+export class ReportingPlacementError extends PolicyImportError {}
+
+const directiveNames: Record<string, string> = {
+  allowPentesting: 'Allow-Pentesting',
+  securityContact: 'Security-Contact',
+  bugBounty: 'Bug-Bounty',
+  responsibleDisclosure: 'Responsible-Disclosure',
+};
+
+// Drop comments and blank lines, and rejoin testing types that wrap after a
+// comma onto an indented next line.
+function directiveLines(content: string) {
+  const lines: string[] = [];
+  let wraps = false;
+  for (const raw of content.split('\n')) {
+    const line = raw.trim();
+    if (wraps && /^\s/.test(raw) && line && !/[:#]/.test(line)) {
+      lines[lines.length - 1] += ' ' + line;
+    } else if (line && !line.startsWith('#')) {
+      lines.push(line);
+    } else {
+      wraps = false;
+      continue;
+    }
+    wraps = /^Testing-Types:.*,$/.test(lines[lines.length - 1]);
+  }
+  return lines;
+}
 
 export function parseHackerTxt(content: string): HackerTxtConfig {
-  const lines = content.split('\n');
   let currentSection: 'global' | 'rule' = 'global';
   let currentRule: any = null;
   const config: any = {
@@ -30,34 +60,32 @@ export function parseHackerTxt(content: string): HackerTxtConfig {
     domainRules: []
   };
 
+  let seen = new Set<string>();
+
   const parseTestingTypes = (types: string) => {
     const config: Record<string, 'allowed' | 'disallowed'> = {};
-    types.split(',').map(t => t.trim()).forEach(type => {
-      if (type.startsWith('-')) {
-        config[type.slice(1)] = 'disallowed';
-      } else {
-        config[type] = 'allowed';
+    types.split(',').map(t => t.trim()).filter(Boolean).forEach(type => {
+      const forbidden = type.startsWith('-');
+      const name = forbidden ? type.slice(1).trim() : type;
+      const status = forbidden ? 'disallowed' : 'allowed';
+      if (config[name] && config[name] !== status) {
+        throw new PolicyImportError(`${name} is both allowed and disallowed.`);
       }
+      config[name] = status;
     });
     return config;
   };
 
-  for (const line of lines) {
-    const trimmedLine = line.trim();
-    
-    // Skip comments and empty lines
-    if (trimmedLine.startsWith('#') || !trimmedLine) continue;
-
+  for (const trimmedLine of directiveLines(content)) {
     // Check for section change
     if (trimmedLine.startsWith('Rules:')) {
       if (currentRule) {
         config.domainRules.push(currentRule);
       }
       currentSection = 'rule';
+      seen = new Set();
       currentRule = {
         domains: trimmedLine.slice(6).trim(),
-        allowPentesting: config.allowPentesting ?? 'no',
-        testingWindow: 'anytime',
         testingTypesConfig: {}
       };
       continue;
@@ -66,6 +94,12 @@ export function parseHackerTxt(content: string): HackerTxtConfig {
     // Parse directive
     const [directive, ...valueParts] = trimmedLine.split(':');
     const value = valueParts.join(':').trim();
+
+    // Keeping only one of two values could drop a restriction.
+    if (seen.has(directive)) {
+      throw new PolicyImportError(`${directive} appears more than once in the same section.`);
+    }
+    seen.add(directive);
 
     if (currentSection === 'global') {
       switch (directive) {
@@ -89,12 +123,14 @@ export function parseHackerTxt(content: string): HackerTxtConfig {
           break;
         case 'Responsible-Disclosure':
           const period = /^(\d+)(?:\s+days?)?$/i.exec(value);
-          if (!period || !Number.isSafeInteger(Number(period[1]))) throw new Error('Invalid disclosure period');
+          if (!period || !Number.isSafeInteger(Number(period[1]))) throw new PolicyImportError('Responsible-Disclosure must be a whole number of days.');
           config.responsibleDisclosure = Number(period[1]);
           break;
         case 'Legal-Notice':
           config.legalNotice = value;
           break;
+        default:
+          throw new PolicyImportError(`Unrecognized line: ${trimmedLine}`);
       }
     } else if (currentSection === 'rule' && currentRule) {
       switch (directive) {
@@ -112,6 +148,8 @@ export function parseHackerTxt(content: string): HackerTxtConfig {
         case 'Testing-Types':
           currentRule.testingTypesConfig = parseTestingTypes(value);
           break;
+        default:
+          throw new PolicyImportError(`Not supported in a Rules section: ${trimmedLine}`);
       }
     }
   }
@@ -121,5 +159,11 @@ export function parseHackerTxt(content: string): HackerTxtConfig {
     config.domainRules.push(currentRule);
   }
 
-  return hackerTxtSchema.parse(config);
+  const parsed = hackerTxtSchema.safeParse(config);
+  if (!parsed.success) {
+    const { path } = parsed.error.issues[0];
+    const name = directiveNames[path[path.length - 1]];
+    throw new PolicyImportError(name ? `${name} is missing or has an invalid value.` : 'Invalid hacker.txt file format');
+  }
+  return parsed.data;
 }

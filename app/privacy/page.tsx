@@ -16,6 +16,7 @@ export default function PrivacyPage() {
           <li>Usage data for improving our services</li>
           <li>Technical information for security and functionality</li>
           <li>Optional contact information when you reach out to us</li>
+          <li>Website submissions: the website details you enter, plus your name and email address</li>
         </ul>
 
         <h2>How We Use Your Information</h2>
@@ -41,7 +42,13 @@ export default function PrivacyPage() {
           <li>Analytics and performance monitoring</li>
           <li>Infrastructure and hosting</li>
           <li>Security and fraud prevention</li>
+          <li>Receiving website submissions</li>
         </ul>
+        <p>
+          When you submit a website, we send everything you enter in the form, including your name and email address,
+          to a Discord channel where we review it. Discord handles that information under{' '}
+          <a href="https://discord.com/privacy">its own privacy policy</a>.
+        </p>
 
         <h2>Contact Us</h2>
         <p>
@@ -52,7 +59,7 @@ export default function PrivacyPage() {
         <hr />
         
         <p className="text-sm">
-          Last updated: March 2025
+          Last updated: December 2026
         </p>
       </div>
     </div>

@@ -1,13 +1,6 @@
 import { NextResponse } from 'next/server';
-
-interface WebsiteSubmission {
-  name: string;
-  url: string;
-  hackerTxtUrl: string;
-  description: string;
-  contactName: string;
-  contactEmail: string;
-}
+import { websiteSubmission } from '@/lib/website-submission';
+import { submissionWait } from '@/lib/submission-limit';
 
 export async function POST(request: Request) {
   try {
@@ -20,14 +13,24 @@ export async function POST(request: Request) {
       );
     }
 
-    const submission: WebsiteSubmission = await request.json();
+    const parsed = websiteSubmission.safeParse(
+      await request.json().catch(() => null)
+    );
 
-    // Validate submission
-    if (!submission.name || !submission.url || !submission.hackerTxtUrl || 
-        !submission.description || !submission.contactName || !submission.contactEmail) {
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: 'Missing required fields' },
+        { error: parsed.error.issues[0].message },
         { status: 400 }
+      );
+    }
+    const submission = parsed.data;
+
+    // Vercel sets this header itself, so a sender cannot choose its value.
+    const wait = submissionWait(request.headers.get('x-real-ip') ?? 'unknown');
+    if (wait) {
+      return NextResponse.json(
+        { error: 'Too many submissions. Please try again later.' },
+        { status: 429, headers: { 'Retry-After': String(wait) } }
       );
     }
 

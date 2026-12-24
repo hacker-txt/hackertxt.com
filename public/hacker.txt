@@ -1,0 +1,3 @@
+# https://hackertxt.com/docs/directives
+Allow-Pentesting: no
+Security-Contact: security@ulties.com

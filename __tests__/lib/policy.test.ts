@@ -92,14 +92,6 @@ it('requires a valid reporting contact and leaves other terms optional', () => {
   ).toBeTruthy();
 });
 
-it.each(['no', 'yes'])(
-  'inherits the global %s setting when a domain omits permission',
-  (value) => {
-    const file = 'Allow-Pentesting: ' + value + '\nRules: example.com';
-    expect(parseHackerTxt(file).domainRules?.[0].allowPentesting).toBe(value);
-  },
-);
-
 it.each([
   'Security-Contact',
   'Legal-Notice',

@@ -39,7 +39,7 @@
     },
     "responsibleDisclosure": {
       "type": "integer",
-      "minimum": 0,
+      "minimum": 1,
       "description": "Days before public disclosure"
     },
     "legalNotice": {

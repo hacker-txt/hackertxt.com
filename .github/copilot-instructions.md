@@ -2,28 +2,27 @@
 
 **ALWAYS follow these instructions first** and only fallback to additional search and context gathering if the information here is incomplete or found to be in error.
 
-hackertxt.com is a Next.js 13.5.1 TypeScript web application that provides tools and documentation for generating hacker.txt files - standardized security testing boundary files. The app includes a documentation site, an interactive generator, and is deployed on Cloudflare Pages.
+hackertxt.com is a Next.js 13.5.1 TypeScript web application that provides tools and documentation for generating hacker.txt files - standardized security testing boundary files. The app includes a documentation site, an interactive generator, and is deployed on Vercel.
 
 ## Working Effectively
 
 ### Bootstrap and Setup
-- `npm install` -- installs dependencies (takes ~1 minute, no issues expected)
-- **CRITICAL NETWORK LIMITATION**: Google Fonts cannot be fetched in sandboxed environments - this causes build failures but does NOT affect development server functionality
+- `npm ci` -- installs the locked dependencies (takes ~1 minute, no issues expected)
 
 ### Development Server
 - **ALWAYS run development server for testing**: `npm run dev` -- starts on http://localhost:3000 (ready in ~2 seconds)
-- Development server works despite Google Fonts issues - all functionality is available
 - **NEVER CANCEL** the dev server - let it run for the full duration of your work
 
 ### Build Process
-- `npm run build` -- **FAILS in sandboxed environments** due to Google Fonts network restrictions (takes ~10 seconds to fail)
-- `npm run pages:build` -- **FAILS for same reason** (Cloudflare Pages build, takes ~10 seconds to fail)
-- **DO NOT attempt to fix font issues** - this is a known limitation in sandboxed environments
-- **Build works in normal environments** - the failure is environment-specific, not code-specific
+- `npm run build` -- production build with type checking (takes ~1 minute)
+- Fonts are self-hosted through `@fontsource-variable/plus-jakarta-sans`, so the build needs no external network access
+
+### Tests
+- `npm run test` -- Jest unit and component tests in `__tests__/`
 
 ### Linting
 - `npm run lint` -- checks code quality (takes ~5 seconds)
-- **EXPECTED**: Minor ESLint warnings about unescaped quotes in JSX - these are acceptable in this codebase
+- Expect no warnings or errors
 - **ALWAYS run linting** before completing work to ensure code quality
 
 ## Validation Scenarios
@@ -68,7 +67,7 @@ hackertxt.com is a Next.js 13.5.1 TypeScript web application that provides tools
 /
 ├── app/                    # Next.js 13 app directory
 │   ├── page.tsx           # Homepage
-│   ├── layout.tsx         # Root layout with fonts (causes build issues)
+│   ├── layout.tsx         # Root layout
 │   ├── generator/         # Interactive hacker.txt generator
 │   ├── docs/              # Documentation pages
 │   ├── api/               # API routes
@@ -79,9 +78,9 @@ hackertxt.com is a Next.js 13.5.1 TypeScript web application that provides tools
 │   └── generator-schema.json # Generator form configuration
 ├── content/docs/          # Markdown documentation files
 ├── package.json           # Dependencies and scripts
-├── next.config.mjs        # Next.js configuration with Cloudflare setup
+├── next.config.mjs        # Next.js configuration
 ├── tailwind.config.ts     # Tailwind CSS configuration
-└── wrangler.jsonc         # Cloudflare Pages deployment config
+└── vercel.json            # Deployment config
 ```
 
 ### Dependencies and Technologies
@@ -89,7 +88,7 @@ hackertxt.com is a Next.js 13.5.1 TypeScript web application that provides tools
 - **Styling**: Tailwind CSS 3.3.3, Radix UI components, Lucide icons
 - **Forms**: React Hook Form with Zod validation
 - **Content**: Gray Matter for markdown processing
-- **Deployment**: Cloudflare Pages via @cloudflare/next-on-pages
+- **Deployment**: Vercel
 - **Node.js version**: Compatible with Node 18+ (uses modern ES modules)
 
 ### Generator Schema Structure
@@ -104,31 +103,11 @@ The generator uses `/lib/generator-schema.json` to define form fields and testin
 `/lib/parser.ts` handles:
 - Parsing existing hacker.txt files into structured data
 - Zod schema validation for type safety
-- Support for global and domain-specific rules
+- Support for global and domain-specific rules. Settings a rule omits stay undefined and inherit the global value
+- Rejecting unrecognized lines, so an import never silently drops part of a policy
 - Testing types configuration with allowed/disallowed states
 
-## Known Issues and Workarounds
-
-### Google Fonts Build Failure
-- **Issue**: `next/font/google` fails to fetch JetBrains Mono in sandboxed environments
-- **Impact**: `npm run build` and `npm run pages:build` fail
-- **Workaround**: Use development server (`npm run dev`) for all testing - it works perfectly
-- **DO NOT**: Attempt to modify font configuration - it works in production environments
-
-### ESLint Warnings
-- **Issue**: Minor warnings about unescaped quotes in JSX strings
-- **Impact**: Non-blocking warnings in `npm run lint`
-- **Status**: Acceptable - these are minor formatting issues that don't affect functionality
-
-### React Hydration Warnings in Development
-- **Issue**: Console warnings about text content mismatch during hydration
-- **Impact**: Warnings in browser console when using `npm run dev` - does not affect functionality
-- **Status**: Expected in development mode - not present in production builds
-
-### Network Restrictions
-- **Issue**: Limited external network access in sandboxed environments
-- **Impact**: Cannot fetch external fonts or make external API calls during build
-- **Workaround**: All core functionality works in development mode
+`policyFile` in `/lib/policy.ts` turns the structured data back into directives. Importing a file and exporting it must preserve its meaning.
 
 ## Timeout Guidelines
 
@@ -136,7 +115,7 @@ The generator uses `/lib/generator-schema.json` to define form fields and testin
 - **npm install**: ~20-60 seconds (NEVER CANCEL - set timeout to 3 minutes)
 - **Development server startup**: ~3 seconds (NEVER CANCEL - set timeout to 30 seconds)
 - **npm run lint**: ~3 seconds (NEVER CANCEL - set timeout to 30 seconds)
-- **Build attempts**: ~10 seconds (will fail due to network restrictions)
+- **Production build**: ~1 minute (set timeout to 5 minutes)
 - **Page load testing**: <2 seconds per page (NEVER CANCEL - set timeout to 30 seconds)
 
 ## Making Changes
@@ -161,10 +140,7 @@ The generator uses `/lib/generator-schema.json` to define form fields and testin
 
 ## Production Deployment
 
-- **Platform**: Cloudflare Pages
-- **Build command**: `npm run pages:build` (works in production with network access)
-- **Output directory**: `.vercel/output/static`
-- **Node.js compatibility**: Enabled via wrangler.jsonc
-- **Domain**: hackertxt.com (configured in Cloudflare)
-
-The application builds and deploys successfully in production environments where Google Fonts can be fetched. The sandboxed development environment limitations do not affect production deployment.
+- **Platform**: Vercel, configured in `vercel.json`
+- **Build command**: `npm run build`
+- **Domain**: hackertxt.com
+- GitHub Actions only lint, test and build

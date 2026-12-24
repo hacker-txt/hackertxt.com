@@ -4,14 +4,15 @@ import { getDocumentationPage, getDocumentationLinks } from '@/lib/docs';
 import { notFound } from 'next/navigation';
 
 interface DocPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 export async function generateMetadata({ params }: DocPageProps): Promise<Metadata> {
+  const { slug } = await params;
   try {
-    const { meta } = await getDocumentationPage(params.slug);
+    const { meta } = await getDocumentationPage(slug);
     return {
       title: `${meta.title} - hacker.txt Documentation`,
       description: meta.description || 'Documentation for the hacker.txt specification',
@@ -48,7 +49,7 @@ const MarkdownComponents = {
   },
   pre: ({ children, ...props }: React.HTMLProps<HTMLPreElement>) => {
     return (
-      <pre {...props} className="bg-blue-950/50 rounded-lg p-4 overflow-x-auto">
+      <pre {...props} tabIndex={0} className="bg-blue-950/50 rounded-lg p-4 overflow-x-auto">
         {children}
       </pre>
     );
@@ -56,8 +57,9 @@ const MarkdownComponents = {
 };
 
 export default async function DocPage({ params }: DocPageProps) {
+  const { slug } = await params;
   try {
-    const { meta, content } = await getDocumentationPage(params.slug);
+    const { content } = await getDocumentationPage(slug);
     
     return (
       <article className="prose prose-invert prose-blue max-w-none">
