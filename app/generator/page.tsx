@@ -5,8 +5,8 @@ import { useConfirmation, PolicyPreview } from '@/components/motion-feedback';
 import { toast } from 'sonner';
 import { Copy, Download, Plus, Trash2, Upload } from 'lucide-react';
 import generatorSchema from '@/lib/generator-schema.json';
-import { policyLines, reportingError } from '@/lib/policy';
-import { parseHackerTxt, ReportingPlacementError } from '@/lib/parser';
+import { policyFile, reportingError, ruleError } from '@/lib/policy';
+import { parseHackerTxt, PolicyImportError, type HackerTxtConfig } from '@/lib/parser';
 
 interface Field {
   name: string;
@@ -30,9 +30,9 @@ interface Section {
 
 interface DomainRule {
   domains: string;
-  allowPentesting: string;
+  allowPentesting?: string;
   testingTypesConfig: Record<string, string>;
-  testingWindow: string;
+  testingWindow?: string;
 }
 
 export default function Generator() {
@@ -99,18 +99,10 @@ export default function Generator() {
     }));
   };
 
-  const generateTestingTypesString = (config: Record<string, string>) => {
-    const types = Object.entries(config).map(([type, status]) => {
-      if (status === 'allowed') return type;
-      if (status === 'disallowed') return `-${type}`;
-      return null;
-    }).filter(Boolean);
-    
-    return types.join(', ');
-  };
-
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    // Let the same file be chosen again after it is edited.
+    event.target.value = '';
     if (!file) return;
 
     const reader = new FileReader();
@@ -120,14 +112,17 @@ export default function Generator() {
         const config = parseHackerTxt(content);
         setFormData(config);
         setTimestamp(new Date().toISOString());
+        toast.success('File imported');
       } catch (error) {
-        toast.error(error instanceof ReportingPlacementError ? error.message : 'Invalid hacker.txt file format');
+        toast.error(error instanceof PolicyImportError ? error.message : 'Invalid hacker.txt file format');
       }
     };
+    reader.onerror = () => toast.error('The file could not be read.');
     reader.readAsText(file);
   };
 
-  const exportError = reportingError(formData.securityContact, formData.responsibleDisclosure, formData.bugBounty);
+  const exportError = reportingError(formData.securityContact, formData.responsibleDisclosure, formData.bugBounty)
+    || ruleError(formData.domainRules);
 
   const generateHackerTxt = () => {
     const lines = [
@@ -143,44 +138,7 @@ export default function Generator() {
       `# Generated at ${timestamp}\n`
     ];
 
-    // Global settings
-    lines.push(...policyLines(formData.allowPentesting, formData.testingScope, formData.securityContact?.trim(), {
-      days: Number(formData.responsibleDisclosure),
-      notice: formData.legalNotice,
-    }));
-    if (formData.bugBounty) lines.push(`Bug-Bounty: ${formData.bugBounty}`);
-
-    if (formData.allowPentesting === 'yes') {
-      if (formData.testingWindow) {
-        lines.push(`Testing-Window: ${formData.testingWindow}`);
-      }
-      
-      // Global testing types
-      const globalTestingTypes = generateTestingTypesString(formData.testingTypesConfig || {});
-      if (globalTestingTypes) {
-        lines.push(`Testing-Types: ${globalTestingTypes}`);
-      }
-
-      // Domain-specific rules
-      if (formData.domainRules?.length > 0) {
-        lines.push('\n# Domain-specific rules');
-        formData.domainRules.forEach((rule: DomainRule) => {
-          if (rule.domains) {
-            lines.push(`\nRules: ${rule.domains}`);
-            if (rule.allowPentesting !== formData.allowPentesting) {
-              lines.push(`Allow-Pentesting: ${rule.allowPentesting}`);
-            }
-            if (rule.testingWindow !== formData.testingWindow) {
-              lines.push(`Testing-Window: ${rule.testingWindow}`);
-            }
-            const ruleTestingTypes = generateTestingTypesString(rule.testingTypesConfig || {});
-            if (ruleTestingTypes) {
-              lines.push(`Testing-Types: ${ruleTestingTypes}`);
-            }
-          }
-        });
-      }
-    }
+    lines.push(...policyFile(formData as HackerTxtConfig));
 
     return lines.join('\n');
   };
@@ -207,10 +165,14 @@ export default function Generator() {
     window.URL.revokeObjectURL(url);
   };
 
-  const renderTestingTypesMatrix = (field: Field, config: Record<string, string>, onChange: (value: Record<string, string>) => void) => {
+  const renderTestingTypesMatrix = (field: Field, config: Record<string, string>, onChange: (value: Record<string, string>) => void, labelPrefix = '') => {
+    const known = field.categories?.flatMap(category => category.types) ?? [];
+    const other = Object.keys(config).filter(type => !known.includes(type));
+    const categories = [...(field.categories ?? []), ...(other.length ? [{ name: 'Other', types: other }] : [])];
+
     return (
       <div className="space-y-6">
-        {field.categories?.map(category => (
+        {categories.map(category => (
           <div key={category.name} className="space-y-3">
             <h4 className="font-medium text-blue-100">{category.name}</h4>
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
@@ -219,7 +181,7 @@ export default function Generator() {
                   <span className="text-slate-100 flex-1">{type}</span>
                   <select
                     className="bg-slate-950 border border-blue-400/40 rounded-lg p-1.5 text-slate-100 text-sm"
-                    aria-label={type}
+                    aria-label={labelPrefix + type}
                     value={config[type] || 'undefined'}
                     onChange={(e) => {
                       const newConfig = { ...config };
@@ -249,8 +211,9 @@ export default function Generator() {
       case 'select':
         return (
           <select
+            id={field.name}
+            aria-describedby={field.description && `${field.name}-description`}
             className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
-            aria-label={field.label}
             value={formData[field.name] || ''}
             onChange={(e) => handleFieldChange(field.name, e.target.value)}
           >
@@ -285,10 +248,11 @@ export default function Generator() {
                 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm text-blue-100 mb-1">Domains</label>
+                    <label htmlFor={`rule-${index}-domains`} className="block text-sm text-blue-100 mb-1">Domains</label>
                     <input
                       type="text"
                       className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
+                      id={`rule-${index}-domains`}
                       aria-label={`Domain rule ${index+1} domains`}
                       value={rule.domains}
                       onChange={(e) => updateDomainRule(index, 'domains', e.target.value)}
@@ -297,36 +261,40 @@ export default function Generator() {
                   </div>
 
                   <div>
-                    <label className="block text-sm text-blue-100 mb-1">Allow Pentesting</label>
+                    <label htmlFor={`rule-${index}-allowPentesting`} className="block text-sm text-blue-100 mb-1">Allow Pentesting</label>
                     <select
                       className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
+                      id={`rule-${index}-allowPentesting`}
                       aria-label={`Domain rule ${index+1} allowPentesting`}
-                      value={rule.allowPentesting}
-                      onChange={(e) => updateDomainRule(index, 'allowPentesting', e.target.value)}
+                      value={rule.allowPentesting ?? ''}
+                      onChange={(e) => updateDomainRule(index, 'allowPentesting', e.target.value || undefined)}
                     >
+                      <option value="">Same as global</option>
                       <option value="yes">yes</option>
                       <option value="no">no</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="block text-sm text-blue-100 mb-1">Testing Window</label>
+                    <label htmlFor={`rule-${index}-testingWindow`} className="block text-sm text-blue-100 mb-1">Testing Window</label>
                     <input
                       type="text"
                       className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
+                      id={`rule-${index}-testingWindow`}
                       aria-label={`Domain rule ${index+1} testingWindow`}
-                      value={rule.testingWindow}
+                      value={rule.testingWindow ?? ''}
                       onChange={(e) => updateDomainRule(index, 'testingWindow', e.target.value)}
-                      placeholder="anytime or 00:00-06:00 UTC"
+                      placeholder="Same as global"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm text-blue-100 mb-1">Testing Types</label>
+                    <p className="block text-sm text-blue-100 mb-1">Testing Types</p>
                     {renderTestingTypesMatrix(
                       generatorSchema.sections.find(s => s.title === "Testing Types")?.fields[0] as Field,
                       rule.testingTypesConfig || {},
-                      (value) => updateDomainRule(index, 'testingTypesConfig', value)
+                      (value) => updateDomainRule(index, 'testingTypesConfig', value),
+                      `Domain rule ${index+1} `
                     )}
                   </div>
                 </div>
@@ -346,8 +314,9 @@ export default function Generator() {
       case 'textarea':
         return (
           <textarea
+            id={field.name}
+            aria-describedby={field.description && `${field.name}-description`}
             className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
-            aria-label={field.label}
             value={formData[field.name] || ''}
             onChange={(e) => handleFieldChange(field.name, e.target.value)}
             placeholder={field.placeholder}
@@ -361,8 +330,9 @@ export default function Generator() {
             type={field.name === 'responsibleDisclosure' ? 'text' : field.type}
             inputMode={field.name === 'responsibleDisclosure' ? 'numeric' : undefined}
             required={field.name === 'securityContact'}
+            id={field.name}
+            aria-describedby={field.description && `${field.name}-description`}
             className="w-full bg-slate-950 border border-blue-400/40 rounded-lg p-2 text-slate-100"
-            aria-label={field.label}
             value={formData[field.name] || ''}
             onChange={(e) => handleFieldChange(field.name, e.target.value)}
             placeholder={field.placeholder}
@@ -376,14 +346,14 @@ export default function Generator() {
       <div className="flex flex-wrap gap-5 justify-between items-center mb-8">
         <h1 className="text-4xl font-bold text-white">hacker.txt Generator</h1>
         <div className="flex gap-4">
-          <label className="flex items-center gap-2 px-4 py-2 border border-blue-400/40 rounded-lg text-blue-100 hover:bg-blue-900/20 cursor-pointer">
+          <label className="flex items-center gap-2 px-4 py-2 border border-blue-400/40 rounded-lg text-blue-100 hover:bg-blue-900/20 cursor-pointer focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-4 focus-within:outline-[#78c8ff]">
             <Upload className="w-4 h-4" />
             Import hacker.txt
             <input
               type="file"
               accept=".txt"
               onChange={handleFileUpload}
-              className="hidden"
+              className="sr-only"
             />
           </label>
         </div>
@@ -393,7 +363,7 @@ export default function Generator() {
         <div className="space-y-8 min-w-0">
           {generatorSchema.sections.map((section) => {
             const fields = section.fields.filter(field =>
-              formData.allowPentesting === 'yes' || ['allowPentesting', 'securityContact', 'responsibleDisclosure', 'legalNotice', 'bugBounty'].includes(field.name)
+              formData.allowPentesting === 'yes' || formData.domainRules?.length > 0 || ['allowPentesting', 'securityContact', 'responsibleDisclosure', 'legalNotice', 'bugBounty'].includes(field.name)
             );
             if (!fields.length) return null;
 
@@ -402,14 +372,16 @@ export default function Generator() {
                 <h2 className="text-2xl font-bold text-blue-100">{section.title}</h2>
                 {fields.map(field => (
                   <div key={field.name}>
-                    <label className="block text-blue-100 mb-2">
-                      {field.label}
+                    <div className="text-blue-100 mb-2">
+                      {['testingTypesMatrix', 'domainRules'].includes(field.type)
+                        ? field.label
+                        : <label htmlFor={field.name}>{field.label}</label>}
                       {field.description && (
-                        <span className="block text-sm text-blue-200 mt-1">
+                        <span id={`${field.name}-description`} className="block text-sm text-blue-200 mt-1">
                           {field.description}
                         </span>
                       )}
-                    </label>
+                    </div>
                     {renderField(field)}
                   </div>
                 ))}

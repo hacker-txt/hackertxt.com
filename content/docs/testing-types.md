@@ -89,10 +89,7 @@ Tests that are typically considered harmful:
 ## Example Configuration
 
 ```txt
-Testing-Types: SQLi, XSS, CSRF, IDOR, JWT Testing,
-               Auth Bypass, Path Traversal,
-               -DDoS, -Bruteforce, -Social Engineering,
-               -Physical Security
+Testing-Types: SQLi, XSS, CSRF, IDOR, JWT Testing, Auth Bypass, Path Traversal, -DDoS, -Bruteforce, -Social Engineering, -Physical Security
 ```
 
 This configuration:

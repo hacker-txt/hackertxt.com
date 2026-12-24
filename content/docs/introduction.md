@@ -29,7 +29,7 @@ Security-Contact: security@example.com
 ## Format Rules
 
 - Plain text file (UTF-8 encoded)
-- Each directive follows the format: `Directive: Value`
+- Each directive follows the format: `Directive: Value` and stays on one line
 - Comments start with `#`
 
 ## Getting Started

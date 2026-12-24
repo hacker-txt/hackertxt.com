@@ -1,4 +1,4 @@
-import { parseHackerTxt } from '@/lib/parser'
+import { parseHackerTxt, PolicyImportError } from '@/lib/parser'
 
 describe('parseHackerTxt', () => {
   it('should parse basic hacker.txt configuration', () => {
@@ -153,5 +153,41 @@ Bug-Bounty: https://example.com:8080/bounty
 
     expect(result.testingWindow).toBe('09:00-17:00 UTC')
     expect(result.bugBounty).toBe('https://example.com:8080/bounty')
+  })
+
+  it('should leave settings a rule omits to inherit from the global section', () => {
+    const [rule] = parseHackerTxt(`
+Allow-Pentesting: yes
+Testing-Window: 00:00-06:00 UTC
+Rules: api.example.com
+`).domainRules!
+
+    expect(rule.testingWindow).toBeUndefined()
+    expect(rule.allowPentesting).toBeUndefined()
+  })
+
+  it('should read testing types wrapped after a comma', () => {
+    const result = parseHackerTxt(`
+Allow-Pentesting: yes
+Testing-Types: SQLi, XSS,
+               -DDoS, - Phishing,
+Testing-Window: anytime
+`)
+
+    expect(result.testingTypesConfig).toEqual({
+      SQLi: 'allowed',
+      XSS: 'allowed',
+      DDoS: 'disallowed',
+      Phishing: 'disallowed'
+    })
+    expect(result.testingWindow).toBe('anytime')
+  })
+
+  it.each([
+    'testing-types: -DDoS',
+    'no testing on weekends',
+    'Rules: api.example.com\nTesting-Scope: api.example.com'
+  ])('should reject %j instead of silently dropping it', (lines) => {
+    expect(() => parseHackerTxt('Allow-Pentesting: yes\n' + lines)).toThrow(PolicyImportError)
   })
 })
