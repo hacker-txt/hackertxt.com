@@ -1,0 +1,6 @@
+# Review these details and renew the expiry date before it passes.
+Contact: mailto:security@ulties.com
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en
+Canonical: https://hackertxt.com/.well-known/security.txt
+Policy: https://hackertxt.com/security

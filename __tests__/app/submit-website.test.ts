@@ -9,10 +9,11 @@ const valid = {
   contactName: 'Sam',
   contactEmail: 'sam@example.com',
 };
-const send = (body: unknown) =>
+const send = (body: unknown, ip = String(Math.random())) =>
   POST(
     new Request('http://localhost/api/submit-website', {
       method: 'POST',
+      headers: { 'x-real-ip': ip },
       body: typeof body === 'string' ? body : JSON.stringify(body),
     }),
   );
@@ -45,6 +46,7 @@ it.each([
   ['a non-text field', { ...valid, description: { a: 1 } }],
   ['a script URL', { ...valid, url: 'javascript:alert(1)' }],
   ['an invalid email', { ...valid, contactEmail: 'nope' }],
+  ['a filled hidden field', { ...valid, leaveBlank: 'spam' }],
   ['text Discord would refuse', { ...valid, description: 'x'.repeat(1025) }],
 ])('rejects %s as a client error', async (_, body) => {
   const response = await send(body);
@@ -58,4 +60,17 @@ it('reports delivery failures and missing configuration as server errors', async
   expect((await send(valid)).status).toBe(500);
   delete process.env.DISCORD_WEBHOOK_URL;
   expect((await send(valid)).status).toBe(500);
+});
+
+it('limits repeated submissions per sender and recovers after an hour', async () => {
+  const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+  for (let i = 0; i < 5; i++)
+    expect((await send(valid, '192.0.2.1')).status).toBe(200);
+  const refused = await send(valid, '192.0.2.1');
+  expect(refused.status).toBe(429);
+  expect(refused.headers.get('Retry-After')).toBe('3600');
+  expect(webhook).toHaveBeenCalledTimes(5);
+  expect((await send(valid, '192.0.2.2')).status).toBe(200);
+  now.mockReturnValue(1_000_000 + 60 * 60 * 1000);
+  expect((await send(valid, '192.0.2.1')).status).toBe(200);
 });

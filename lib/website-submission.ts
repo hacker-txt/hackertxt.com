@@ -34,6 +34,8 @@ export const websiteSubmission = z.object({
   contactEmail: text('Your email', submissionLimits.contactEmail).email(
     'Enter a valid email address.',
   ),
+  // Hidden from people, so only automated senders fill it in.
+  leaveBlank: z.string().max(0, 'Leave the hidden field blank.').optional(),
 }, { invalid_type_error: 'Submit the website details as a JSON object.' });
 
 export type WebsiteSubmission = z.infer<typeof websiteSubmission>;

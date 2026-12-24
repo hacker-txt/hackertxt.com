@@ -38,7 +38,8 @@ export default function WebsitesPage() {
     hackerTxtUrl: '',
     description: '',
     contactName: '',
-    contactEmail: ''
+    contactEmail: '',
+    leaveBlank: ''
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -54,7 +55,7 @@ export default function WebsitesPage() {
         body: JSON.stringify(newWebsite),
       });
 
-      if (response.status === 400) {
+      if (response.status === 400 || response.status === 429) {
         const { error } = await response.json();
         toast.error(error);
         return;
@@ -72,7 +73,8 @@ export default function WebsitesPage() {
         hackerTxtUrl: '',
         description: '',
         contactName: '',
-        contactEmail: ''
+        contactEmail: '',
+        leaveBlank: ''
       });
     } catch (error) {
       toast.error('Failed to submit website. Please try again.');
@@ -182,6 +184,23 @@ export default function WebsitesPage() {
                   />
                 </div>
               </div>
+
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="leaveBlank">Leave this field blank</label>
+                <input
+                  type="text"
+                  id="leaveBlank"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={newWebsite.leaveBlank}
+                  onChange={(e) => setNewWebsite({ ...newWebsite, leaveBlank: e.target.value })}
+                />
+              </div>
+
+              <p className="text-sm text-blue-200">
+                We receive these details, including your name and email, through Discord. See our{' '}
+                <Link href="/privacy" className="underline">privacy policy</Link>.
+              </p>
 
               <div className="flex justify-end gap-4 pt-2">
                 <button

@@ -136,7 +136,9 @@ Vercel builds and deploys the site using the settings in `vercel.json`. GitHub A
 
 Set `DISCORD_WEBHOOK_URL` in the Vercel project to receive website submissions. Without it, the submission form returns an error.
 
-The `pages:build`, `preview` and `deploy` scripts and `wrangler.jsonc` remain from an earlier Cloudflare Pages setup and are not part of the current deployment.
+The submission form limits each sender to five submissions an hour per server instance. Add a rate limiting rule for `/api/submit-website` in the Vercel Firewall to enforce a limit across all instances.
+
+Renew the `Expires` date in `public/.well-known/security.txt` before it passes.
 
 ## 🤝 Contributing
 

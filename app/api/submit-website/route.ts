@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { websiteSubmission } from '@/lib/website-submission';
+import { submissionWait } from '@/lib/submission-limit';
 
 export async function POST(request: Request) {
   try {
@@ -23,6 +24,15 @@ export async function POST(request: Request) {
       );
     }
     const submission = parsed.data;
+
+    // Vercel sets this header itself, so a sender cannot choose its value.
+    const wait = submissionWait(request.headers.get('x-real-ip') ?? 'unknown');
+    if (wait) {
+      return NextResponse.json(
+        { error: 'Too many submissions. Please try again later.' },
+        { status: 429, headers: { 'Retry-After': String(wait) } }
+      );
+    }
 
     // Create Discord message
     const message = {
