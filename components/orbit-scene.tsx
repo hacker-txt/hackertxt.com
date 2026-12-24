@@ -142,6 +142,12 @@ export function OrbitScene({ children }: { children: React.ReactNode }) {
       aimX = e.clientX / width - 0.5;
       aimY = e.clientY / height - 0.5;
     }
+    // The render loop stops while paused, but the globe still has to leave the
+    // hero with the page or it stays bright behind the next section's text.
+    function follow() {
+      if (stopped && ready && visible && !motion.matches)
+        position(Math.max(0, window.scrollY - start));
+    }
     function render(now: number) {
       frame = requestAnimationFrame(render);
       const scrolled = Math.max(0, window.scrollY - start);
@@ -300,6 +306,7 @@ export function OrbitScene({ children }: { children: React.ReactNode }) {
     motion.addEventListener('change', sync);
     document.addEventListener('visibilitychange', sync);
     window.addEventListener('pointermove', pointer);
+    window.addEventListener('scroll', follow, { passive: true });
     sync();
     return () => {
       disposed = true;
@@ -310,6 +317,7 @@ export function OrbitScene({ children }: { children: React.ReactNode }) {
       motion.removeEventListener('change', sync);
       document.removeEventListener('visibilitychange', sync);
       window.removeEventListener('pointermove', pointer);
+      window.removeEventListener('scroll', follow);
     };
   }, []);
   return (

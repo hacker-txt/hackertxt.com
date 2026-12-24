@@ -33,19 +33,19 @@ export default function Docs() {
             <div className="rounded-lg border border-blue-400/40 bg-slate-950/60 p-6">
               <h3 className="text-xl font-bold text-blue-100 mb-4">Allow-Pentesting</h3>
               <p className="text-slate-100/80 mb-4">Specifies whether security testing is permitted.</p>
-              <pre className="bg-slate-950/60 p-4 rounded"><code>Allow-Pentesting: yes</code></pre>
+              <pre tabIndex={0} className="bg-slate-950/60 p-4 rounded"><code>Allow-Pentesting: yes</code></pre>
             </div>
 
             <div className="rounded-lg border border-blue-400/40 bg-slate-950/60 p-6">
               <h3 className="text-xl font-bold text-blue-100 mb-4">Testing-Scope</h3>
               <p className="text-slate-100/80 mb-4">Defines which domains and subdomains are in scope.</p>
-              <pre className="bg-slate-950/60 p-4 rounded"><code>Testing-Scope: example.com, *.example.com</code></pre>
+              <pre tabIndex={0} className="bg-slate-950/60 p-4 rounded"><code>Testing-Scope: example.com, *.example.com</code></pre>
             </div>
 
             <div className="rounded-lg border border-blue-400/40 bg-slate-950/60 p-6">
               <h3 className="text-xl font-bold text-blue-100 mb-4">Testing-Types</h3>
               <p className="text-slate-100/80 mb-4">Lists allowed and disallowed testing types.</p>
-              <pre className="bg-slate-950/60 p-4 rounded"><code>Testing-Types: SQLi, XSS, CSRF, -DDoS, -Bruteforce</code></pre>
+              <pre tabIndex={0} className="bg-slate-950/60 p-4 rounded"><code>Testing-Types: SQLi, XSS, CSRF, -DDoS, -Bruteforce</code></pre>
             </div>
           </div>
         </div>
