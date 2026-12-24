@@ -144,4 +144,3 @@ The generator uses `/lib/generator-schema.json` to define form fields and testin
 - **Build command**: `npm run build`
 - **Domain**: hackertxt.com
 - GitHub Actions only lint, test and build
-- The `pages:build`, `preview` and `deploy` scripts and `wrangler.jsonc` remain from an earlier Cloudflare Pages setup
