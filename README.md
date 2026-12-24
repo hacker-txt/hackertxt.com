@@ -30,7 +30,7 @@ Testing-Window: 00:00-06:00 UTC
 Testing-Types: SQLi, XSS, CSRF, SSRF, IDOR, -DDoS
 Security-Contact: security@example.com
 Bug-Bounty: https://bugbounty.example.com
-Responsible-Disclosure: 90 days
+Responsible-Disclosure: 90
 ```
 
 ## 🛠️ Technology Stack
@@ -39,8 +39,8 @@ Responsible-Disclosure: 90 days
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/) with custom design system
 - **UI Components**: [Radix UI](https://radix-ui.com/) primitives
 - **Icons**: [Lucide React](https://lucide.dev/)
-- **Fonts**: JetBrains Mono for the hacker aesthetic
-- **Deployment**: [Cloudflare Pages](https://pages.cloudflare.com/)
+- **Fonts**: Plus Jakarta Sans, self-hosted with Fontsource
+- **Deployment**: [Vercel](https://vercel.com/)
 - **Package Manager**: npm
 
 ## 📦 Installation & Setup
@@ -54,7 +54,7 @@ Responsible-Disclosure: 90 days
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/ulties/hackertxt.com.git
+   git clone https://github.com/hacker-txt/hackertxt.com.git
    cd hackertxt.com
    ```
 
@@ -89,9 +89,6 @@ Responsible-Disclosure: 90 days
 | `npm run test:watch` | Run tests in watch mode |
 | `npm run test:coverage` | Run tests with coverage report |
 | `npm run test:ci` | Run tests for CI (no watch mode) |
-| `npm run pages:build` | Build for Cloudflare Pages |
-| `npm run preview` | Preview Cloudflare Pages build |
-| `npm run deploy` | Deploy to Cloudflare Pages |
 
 ## 📁 Project Structure
 
@@ -102,14 +99,15 @@ hackertxt.com/
 │   ├── generator/         # hacker.txt generator tool
 │   ├── api/               # API routes
 │   ├── layout.tsx         # Root layout
+│   ├── globals.css        # Global styles
 │   └── page.tsx           # Homepage
 ├── components/            # Reusable UI components
 ├── content/               # Markdown documentation
 │   └── docs/              # Specification documentation
 ├── lib/                   # Utility functions and schemas
 ├── hooks/                 # Custom React hooks
-├── public/                # Static assets
-└── styles/                # Global styles
+├── __tests__/             # Jest tests
+└── public/                # Static assets
 ```
 
 ## 📖 Key Features
@@ -134,23 +132,11 @@ hackertxt.com/
 
 ## 🚢 Deployment
 
-The project is configured for deployment on Cloudflare Pages:
+Vercel builds and deploys the site using the settings in `vercel.json`. GitHub Actions only lint, test and build.
 
-1. **Build for Cloudflare Pages**
-   ```bash
-   npm run pages:build
-   ```
+Set `DISCORD_WEBHOOK_URL` in the Vercel project to receive website submissions. Without it, the submission form returns an error.
 
-2. **Deploy**
-   ```bash
-   npm run deploy
-   ```
-
-### Environment Configuration
-
-- **Development**: Uses Next.js development server
-- **Production**: Deployed on Cloudflare Pages with edge functions
-- **Wrangler**: Configuration in `wrangler.jsonc`
+The `pages:build`, `preview` and `deploy` scripts and `wrangler.jsonc` remain from an earlier Cloudflare Pages setup and are not part of the current deployment.
 
 ## 🤝 Contributing
 
@@ -193,12 +179,11 @@ This project is open source and available under the [MIT License](LICENSE).
 - **Live Website**: [hackertxt.com](https://hackertxt.com)
 - **Generator Tool**: [hackertxt.com/generator](https://hackertxt.com/generator)
 - **Documentation**: [hackertxt.com/docs](https://hackertxt.com/docs)
-- **GitHub Repository**: [github.com/ulties/hackertxt.com](https://github.com/ulties/hackertxt.com)
+- **GitHub Repository**: [github.com/hacker-txt/hackertxt.com](https://github.com/hacker-txt/hackertxt.com)
 
 ## 🆘 Support
 
-- **Issues**: Report bugs and feature requests on [GitHub Issues](https://github.com/ulties/hackertxt.com/issues)
-- **Discussions**: Join conversations in [GitHub Discussions](https://github.com/ulties/hackertxt.com/discussions)
+- **Issues**: Report bugs and feature requests on [GitHub Issues](https://github.com/hacker-txt/hackertxt.com/issues)
 - **Security**: For security-related issues, please follow responsible disclosure
 
 ---
