@@ -183,9 +183,38 @@ Testing-Window: anytime
     expect(result.testingWindow).toBe('anytime')
   })
 
+  it('should allow the same directive in separate rules', () => {
+    const result = parseHackerTxt(`
+Allow-Pentesting: yes
+Rules: a.example.com
+Allow-Pentesting: no
+Rules: b.example.com
+Allow-Pentesting: no
+`)
+
+    expect(result.domainRules).toHaveLength(2)
+  })
+
+  it.each([
+    ['Allow-Pentesting: No', /Allow-Pentesting/],
+    ['Allow-Pentesting: no\nSecurity-Contact: nope', /Security-Contact/],
+    ['Allow-Pentesting: no\nResponsible-Disclosure: 0', /Responsible-Disclosure/],
+    ['Allow-Pentesting: no\nRules: a.example.com\nAllow-Pentesting: maybe', /Allow-Pentesting/],
+    ['Security-Contact: a@example.com', /Allow-Pentesting/]
+  ])('should name the directive to correct in %j', (content, directive) => {
+    expect(() => parseHackerTxt(content)).toThrow(PolicyImportError)
+    expect(() => parseHackerTxt(content)).toThrow(directive)
+  })
+
   it.each([
     'testing-types: -DDoS',
     'no testing on weekends',
+    'Testing-Types: SQLi,\nno testing on weekends',
+    'Testing-Types: SQLi,\n# note\n  XSS',
+    'Testing-Types: -DDoS\nTesting-Types: SQLi',
+    'Allow-Pentesting: no',
+    'Testing-Types: -SQLi, SQLi',
+    'Rules: a.example.com\nTesting-Window: anytime\nTesting-Window: 00:00-06:00 UTC',
     'Rules: api.example.com\nTesting-Scope: api.example.com'
   ])('should reject %j instead of silently dropping it', (lines) => {
     expect(() => parseHackerTxt('Allow-Pentesting: yes\n' + lines)).toThrow(PolicyImportError)

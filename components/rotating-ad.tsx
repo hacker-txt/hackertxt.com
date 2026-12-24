@@ -116,7 +116,10 @@ export function RotatingAd() {
             type="button"
             className="grid place-items-center w-6 h-6 mr-1 text-blue-100 hover:text-white"
             aria-label={paused ? 'Play ads' : 'Pause ads'}
-            onClick={() => setPaused(!paused)}
+            onClick={() => {
+              setPaused(!paused);
+              setHeld(false);
+            }}
           >
             {paused ? <Play size={14} /> : <Pause size={14} />}
           </button>

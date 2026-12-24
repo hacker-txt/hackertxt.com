@@ -83,6 +83,7 @@ it('lets an inherited rule follow the global permission', async () => {
     'no',
   );
   expect(preview()[0]).toBe('Allow-Pentesting: no');
+  expect(preview()).toContain('Rules: api.example.com');
   expect(preview()).not.toContain('Allow-Pentesting: yes');
 });
 
@@ -105,11 +106,11 @@ it('blocks export while a domain rule has no domain', async () => {
 it('offers controls for imported types outside the built-in list', async () => {
   const { preview, importFile } = setup();
   importFile(`Allow-Pentesting: yes\n${contact}\nTesting-Types: -Fuzzing`);
-  await userEvent.selectOptions(
-    await screen.findByRole('combobox', { name: 'Fuzzing' }),
-    'undefined',
-  );
+  const fuzzing = await screen.findByRole('combobox', { name: 'Fuzzing' });
+  await userEvent.selectOptions(fuzzing, 'undefined');
   expect(preview().join()).not.toContain('Fuzzing');
+  await userEvent.selectOptions(fuzzing, 'allowed');
+  expect(preview()).toContain('Testing-Types: Fuzzing');
 });
 
 it('explains why an import was rejected and leaves the form alone', async () => {

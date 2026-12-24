@@ -297,6 +297,7 @@ export function OrbitScene({ children }: { children: React.ReactNode }) {
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       sync();
+      follow();
     });
     observer.observe(stage);
     const sizes = new ResizeObserver(resize);

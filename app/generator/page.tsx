@@ -185,7 +185,7 @@ export default function Generator() {
                     value={config[type] || 'undefined'}
                     onChange={(e) => {
                       const newConfig = { ...config };
-                      if (e.target.value === 'undefined') {
+                      if (e.target.value === 'undefined' && known.includes(type)) {
                         delete newConfig[type];
                       } else {
                         newConfig[type] = e.target.value;
